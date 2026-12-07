@@ -1,0 +1,211 @@
+/* 사이드바 호버 미리보기. 모든 장면은 2.4s 반복 */
+.pv-stage {
+  position: relative;
+  width: 200px;
+  height: 110px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f1f5f9;
+}
+.pv-stage i,
+.pv-stage b { display: block; border-radius: 4px; }
+.pv-stage * { animation-duration: 2.4s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+
+/* 공통 조각 */
+.pv-row { display: flex; gap: 8px; justify-content: center; align-items: center; height: 100%; }
+.pv-col { display: flex; flex-direction: column; gap: 5px; padding: 10px 16px; }
+.pv-box { width: 36px; height: 48px; background: #cbd5e1; flex: none; }
+.pv-bar { height: 14px; background: #cbd5e1; flex: none; }
+.pv-panel { height: 34px; background: #bfdbfe; flex: none; }
+.pv-line { height: 9px; background: #e2e8f0; }
+.pv-btn { position: absolute; left: 12px; top: 12px; width: 52px; height: 18px; background: #3b82f6; animation-name: pv-press; }
+.pv-dim { position: absolute; inset: 0; background: #0f172a; animation-name: pv-dim; }
+.pv-cursor {
+  position: absolute; width: 12px; height: 16px; background: #0f172a; left: 108px; top: 62px;
+  clip-path: polygon(0 0, 100% 65%, 55% 70%, 35% 100%);
+  animation-name: pv-cursor;
+}
+@keyframes pv-press { 0%, 10%, 24% { transform: scale(1); } 17% { transform: scale(0.88); } }
+@keyframes pv-dim { 0%, 20% { opacity: 0; } 35%, 80% { opacity: 0.35; } 92%, 100% { opacity: 0; } }
+@keyframes pv-cursor { 0% { transform: translate(50px, 28px); } 30%, 75% { transform: translate(0, 0); } 100% { transform: translate(50px, 28px); } }
+
+/* tabs */
+.pv-tabbar { position: absolute; left: 16px; right: 16px; top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pv-tab { height: 14px; background: #cbd5e1; }
+.pv-tabbar b { position: absolute; left: 0; top: 18px; width: calc((100% - 12px) / 3); height: 3px; background: #2563eb; animation-name: pv-ink; }
+.pv-slide { position: absolute; left: 16px; top: 42px; display: flex; width: 504px; animation-name: pv-pages; }
+.pv-page { width: 168px; height: 54px; background: #bfdbfe; }
+.pv-page:nth-child(2) { background: #bbf7d0; }
+.pv-page:nth-child(3) { background: #fde68a; }
+@keyframes pv-ink { 0%, 25% { transform: translateX(0); } 35%, 60% { transform: translateX(calc(100% + 6px)); } 70%, 95% { transform: translateX(calc(200% + 12px)); } }
+@keyframes pv-pages { 0%, 25% { transform: translateX(0); } 35%, 60% { transform: translateX(-168px); } 70%, 95% { transform: translateX(-336px); } }
+
+/* accordion */
+.pv-t-accordion .pv-panel { animation-name: pv-open; }
+@keyframes pv-open { 0%, 15% { height: 0; opacity: 0; } 40%, 75% { height: 34px; opacity: 1; } 95%, 100% { height: 0; opacity: 0; } }
+
+/* modal */
+.pv-dialog { position: absolute; left: 45px; top: 24px; width: 110px; height: 62px; background: #fff; border-top: 14px solid #bfdbfe; box-shadow: 0 6px 16px #0f172a40; animation-name: pv-pop; }
+@keyframes pv-pop { 0%, 20% { opacity: 0; transform: scale(0.7); } 38%, 80% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; transform: scale(0.9); } }
+
+/* drawer */
+.pv-drawer { position: absolute; right: 0; top: 0; width: 80px; height: 100%; background: #fff; border-left: 4px solid #3b82f6; animation-name: pv-from-right; }
+@keyframes pv-from-right { 0%, 20% { transform: translateX(100%); } 40%, 78% { transform: translateX(0); } 94%, 100% { transform: translateX(100%); } }
+
+/* dropdown */
+.pv-select { position: absolute; left: 45px; top: 10px; width: 110px; height: 20px; background: #fff; border: 1px solid #94a3b8; animation-name: pv-press; }
+.pv-menu { position: absolute; left: 45px; top: 36px; width: 110px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: #fff; border-radius: 4px; box-shadow: 0 4px 12px #0f172a30; transform-origin: top; animation-name: pv-unfold; }
+@keyframes pv-unfold { 0%, 20% { opacity: 0; transform: scaleY(0.2); } 35%, 78% { opacity: 1; transform: scaleY(1); } 92%, 100% { opacity: 0; transform: scaleY(0.2); } }
+
+/* tooltip */
+.pv-btn.pv-center { left: 74px; top: 56px; animation-name: none; }
+.pv-tip { position: absolute; left: 60px; top: 22px; width: 80px; height: 22px; background: #1e293b; animation-name: pv-tip; }
+.pv-tip::after { content: ''; position: absolute; left: 35px; top: 100%; border: 5px solid transparent; border-top-color: #1e293b; }
+@keyframes pv-tip { 0%, 35% { opacity: 0; transform: translateY(6px); } 45%, 75% { opacity: 1; transform: translateY(0); } 82%, 100% { opacity: 0; } }
+
+/* toast / snackbar */
+.pv-toast { position: absolute; right: 8px; top: 8px; width: 86px; height: 26px; background: #fff; border-left: 4px solid #16a34a; box-shadow: 0 4px 12px #0f172a30; animation-name: pv-toast; }
+@keyframes pv-toast { 0%, 18% { opacity: 0; transform: translateX(110%); } 32%, 72% { opacity: 1; transform: translateX(0); } 86%, 100% { opacity: 0; transform: translateY(-10px); } }
+.pv-snack { position: absolute; left: 20px; right: 20px; bottom: 8px; height: 26px; border-radius: 4px; background: #1e293b; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; animation-name: pv-up; }
+.pv-snack i { width: 80px; height: 7px; background: #94a3b8; }
+.pv-snack b { width: 30px; height: 10px; background: #60a5fa; }
+@keyframes pv-up { 0%, 18% { transform: translateY(150%); } 32%, 80% { transform: translateY(0); } 94%, 100% { transform: translateY(150%); } }
+
+/* carousel */
+.pv-track { position: absolute; left: 14px; top: 20px; display: flex; gap: 8px; animation-name: pv-carousel; }
+.pv-t-carousel .pv-box { width: 52px; height: 58px; }
+.pv-t-carousel .pv-box:nth-child(even) { background: #bfdbfe; }
+.pv-dots { position: absolute; bottom: 10px; width: 100%; display: flex; justify-content: center; gap: 6px; }
+.pv-dot { width: 6px; height: 6px; border-radius: 50% !important; background: #94a3b8; animation-name: pv-dot; }
+.pv-dot:nth-child(2) { animation-delay: 0.8s; }
+.pv-dot:nth-child(3) { animation-delay: 1.6s; }
+@keyframes pv-carousel { 0%, 25% { transform: translateX(0); } 35%, 60% { transform: translateX(-60px); } 70%, 95% { transform: translateX(-120px); } }
+@keyframes pv-dot { 0%, 30% { background: #2563eb; } 35%, 100% { background: #94a3b8; } }
+
+/* skeleton */
+.pv-skel { height: 12px; flex: none; background: linear-gradient(90deg, #cbd5e1 30%, #f8fafc 50%, #cbd5e1 70%) 0 0 / 300% 100%; animation-name: pv-shimmer; }
+.pv-skel-img { height: 48px; }
+.pv-skel-short { width: 60%; }
+.pv-stage .pv-skel { animation-duration: 1.2s; animation-timing-function: linear; }
+@keyframes pv-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* hover */
+.pv-lift { animation-name: pv-lift; }
+@keyframes pv-lift { 0%, 25% { transform: none; box-shadow: none; } 38%, 72% { transform: translateY(-7px) scale(1.08); background: #60a5fa; box-shadow: 0 8px 14px #0f172a40; } 86%, 100% { transform: none; box-shadow: none; } }
+
+/* scroll-reveal */
+.pv-scroll { display: flex; flex-direction: column; gap: 8px; padding: 50px 20px 0; animation-name: pv-scrollup; }
+.pv-scroll .pv-bar { height: 22px; }
+.pv-reveal { height: 44px; animation-name: pv-reveal; }
+@keyframes pv-scrollup { 0%, 10% { transform: translateY(0); } 55%, 90% { transform: translateY(-40px); } 100% { transform: translateY(0); } }
+@keyframes pv-reveal { 0%, 30% { opacity: 0; transform: translateY(24px); } 58%, 90% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
+
+/* stagger */
+.pv-stagger { animation-name: pv-stagger; animation-fill-mode: both; }
+.pv-stagger:nth-child(2) { animation-delay: 0.15s; }
+.pv-stagger:nth-child(3) { animation-delay: 0.3s; }
+.pv-stagger:nth-child(4) { animation-delay: 0.45s; }
+@keyframes pv-stagger { 0%, 5% { opacity: 0; transform: translateY(20px); } 25%, 75% { opacity: 1; transform: translateY(0); } 90%, 100% { opacity: 0; } }
+
+/* smooth-transition */
+.pv-morph { position: absolute; top: 33px; left: 20px; width: 44px; height: 44px; background: #3b82f6; animation-name: pv-morph; }
+@keyframes pv-morph { 0%, 15% { transform: none; width: 44px; border-radius: 4px; background: #3b82f6; } 50%, 65% { transform: translateX(80px); width: 80px; border-radius: 22px; background: #8b5cf6; } 100% { transform: none; width: 44px; } }
+
+/* glassmorphism */
+.pv-blob { position: absolute; left: 10px; top: 24px; width: 62px; height: 62px; border-radius: 50% !important; background: linear-gradient(135deg, #f472b6, #6366f1); animation-name: pv-drift; }
+.pv-glass { position: absolute; left: 55px; top: 18px; width: 100px; height: 74px; border-radius: 10px !important; background: #ffffff55; border: 1px solid #fff; backdrop-filter: blur(7px); box-shadow: 0 4px 14px #0f172a22; }
+@keyframes pv-drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(120px); } }
+
+/* parallax */
+.pv-far { position: absolute; left: 20px; right: 20px; top: 30px; display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: 40px; animation-name: pv-far; }
+.pv-circle { width: 54px; height: 54px; border-radius: 50% !important; background: #c7d2fe; }
+.pv-near { position: absolute; left: 55px; width: 90px; top: 12px; display: flex; flex-direction: column; gap: 14px; animation-name: pv-near; }
+.pv-near .pv-bar { background: #475569; }
+@keyframes pv-far { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes pv-near { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-70px); } }
+
+/* scroll-snap */
+.pv-guide { position: absolute; left: 48px; top: 14px; width: 104px; height: 82px; border: 2px dashed #2563eb; }
+.pv-snaptrack { position: absolute; left: 52px; top: 18px; display: flex; gap: 12px; animation-name: pv-snap; }
+.pv-t-scroll-snap .pv-box { width: 96px; height: 74px; }
+.pv-t-scroll-snap .pv-box:nth-child(even) { background: #bfdbfe; }
+/* 살짝 지나친 뒤 자석처럼 제자리에 붙음 */
+@keyframes pv-snap { 0%, 20% { transform: translateX(0); } 35% { transform: translateX(-70px); } 44% { transform: translateX(-116px); } 49%, 70% { transform: translateX(-108px); } 85% { transform: translateX(-30px); } 93%, 100% { transform: translateX(0); } }
+
+/* micro-interaction */
+.pv-toggle { position: absolute; left: 66px; top: 39px; width: 60px; height: 30px; border-radius: 15px !important; background: #94a3b8; animation-name: pv-toggle-bg; }
+.pv-toggle::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; animation: pv-knob 2.4s ease-in-out infinite; }
+@keyframes pv-toggle-bg { 0%, 32% { background: #94a3b8; transform: scale(1); } 36% { transform: scale(0.92); } 45%, 78% { background: #16a34a; transform: scale(1); } 90%, 100% { background: #94a3b8; } }
+@keyframes pv-knob { 0%, 32% { transform: translateX(0); } 43% { transform: translateX(33px); } 48%, 78% { transform: translateX(30px); } 90%, 100% { transform: translateX(0); } }
+
+/* ===== 범용 조각 (.pv-a: ItemPreview.tsx의 A()/many()가 위치·색을 인라인으로 줌) ===== */
+.pv-a { position: absolute; background: #cbd5e1; animation-fill-mode: both; }
+/* --dx/--dy 만큼 갔다가 돌아옴 */
+@keyframes pv-move { 0%, 15% { transform: translate(0, 0); } 45%, 70% { transform: translate(var(--dx, 0), var(--dy, 0)); } 100% { transform: translate(0, 0); } }
+@keyframes pv-rise { 0%, 15% { transform: translateY(100%); } 35%, 80% { transform: translateY(0); } 95%, 100% { transform: translateY(100%); } }
+@keyframes pv-in-left { 0%, 10% { opacity: 0; transform: translateX(-20px); } 35%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes pv-in-right { 0%, 10% { opacity: 0; transform: translateX(20px); } 35%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes pv-fill { 0%, 10% { transform: scaleX(0); } 65%, 88% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes pv-type { 0%, 10% { transform: scaleX(0); } 60%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes pv-caret { 0%, 10% { transform: translateX(0); } 60%, 85% { transform: translateX(var(--dx)); } 100% { transform: translateX(0); } }
+@keyframes pv-spin { to { transform: rotate(360deg); } }
+@keyframes pv-pulse { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+@keyframes pv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* 입력 */
+@keyframes pv-radio { 0%, 25% { transform: translateY(0); } 33%, 58% { transform: translateY(26px); } 66%, 91% { transform: translateY(52px); } 100% { transform: translateY(0); } }
+@keyframes pv-check { 0%, 15% { background: #fff; box-shadow: inset 0 0 0 2px #94a3b8; } 25%, 80% { background: #3b82f6; box-shadow: inset 0 0 0 5px #3b82f6, inset 0 0 0 9px #fff; } 95%, 100% { background: #fff; box-shadow: inset 0 0 0 2px #94a3b8; } }
+@keyframes pv-slide-fill { 0%, 100% { transform: scaleX(0.1); } 50% { transform: scaleX(0.8); } }
+@keyframes pv-thumb { 0%, 100% { transform: translateX(12px); } 50% { transform: translateX(119px); } }
+
+/* 내비게이션 */
+@keyframes pv-page-on { 0%, 18% { background: #3b82f6; } 20%, 100% { background: #fff; } }
+@keyframes pv-nav { 0%, 20% { transform: translateX(0); } 25%, 45% { transform: translateX(13px); } 50%, 70% { transform: translateX(26px); } 75%, 95% { transform: translateX(39px); } 100% { transform: translateX(0); } }
+@keyframes pv-from-left { 0%, 20% { transform: translateX(-100%); } 40%, 78% { transform: translateX(0); } 94%, 100% { transform: translateX(-100%); } }
+
+/* 피드백·데이터 */
+@keyframes pv-row-hl { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(18px); } 50%, 70% { transform: translateY(36px); } 75%, 95% { transform: translateY(54px); } 100% { transform: translateY(0); } }
+
+/* 모션 */
+@keyframes pv-scale { 0%, 100% { transform: scale(0.5); } 50% { transform: scale(1.2); } }
+/* 목표를 지나쳤다가 진동하며 멈춤 */
+@keyframes pv-spring { 0%, 15% { transform: translateX(0); } 35% { transform: translateX(140px); } 45% { transform: translateX(105px); } 53% { transform: translateX(126px); } 60%, 80% { transform: translateX(120px); } 100% { transform: translateX(0); } }
+@keyframes pv-bounce {
+  0% { transform: translateY(0); animation-timing-function: ease-in; }
+  30% { transform: translateY(66px); animation-timing-function: ease-out; }
+  50% { transform: translateY(28px); animation-timing-function: ease-in; }
+  65% { transform: translateY(66px); animation-timing-function: ease-out; }
+  75% { transform: translateY(50px); animation-timing-function: ease-in; }
+  85%, 100% { transform: translateY(66px); }
+}
+
+/* 텍스트 */
+@keyframes pv-scramble {
+  0% { background: #f472b6; transform: scaleY(0.5); }
+  10% { background: #60a5fa; transform: scaleY(1.1); }
+  20% { background: #fbbf24; transform: scaleY(0.7); }
+  30% { background: #34d399; transform: none; }
+  40% { background: #a78bfa; transform: scaleY(0.6); }
+  50%, 100% { background: #475569; transform: none; }
+}
+@keyframes pv-digits { 0%, 10% { transform: translateY(0); } 70%, 90% { transform: translateY(var(--dy)); } 100% { transform: translateY(0); } }
+@keyframes pv-dash { 0%, 10% { stroke-dashoffset: 1; } 60%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+@keyframes pv-morph-shape { 0%, 100% { border-radius: 4px; transform: none; } 33% { border-radius: 50%; transform: rotate(90deg); } 66% { border-radius: 50% 8% 50% 8%; transform: rotate(180deg); background: #ec4899; } }
+@keyframes pv-marquee { from { transform: translateX(0); } to { transform: translateX(-300px); } }
+@keyframes pv-path { 0%, 10% { offset-distance: 0%; } 80%, 100% { offset-distance: 100%; } }
+
+/* 스크린 */
+@keyframes pv-wipe { 0%, 20% { transform: scaleX(0); transform-origin: left; } 40% { transform: scaleX(1); transform-origin: left; } 41% { transform: scaleX(1); transform-origin: right; } 60%, 100% { transform: scaleX(0); transform-origin: right; } }
+@keyframes pv-swap { 0%, 39% { filter: none; } 40%, 99% { filter: hue-rotate(150deg); } }
+@keyframes pv-share { 0%, 20% { left: 20px; top: 70px; width: 34px; height: 28px; } 45%, 80% { left: 10px; top: 8px; width: 180px; height: 56px; } 100% { left: 20px; top: 70px; width: 34px; height: 28px; } }
+@keyframes pv-scroll-long { 0% { transform: translateY(0); } 95% { transform: translateY(-110px); } 100% { transform: translateY(0); } }
+@keyframes pv-pin-color { 0%, 30% { background: #3b82f6; } 35%, 63% { background: #8b5cf6; } 68%, 95% { background: #ec4899; } 100% { background: #3b82f6; } }
+@keyframes pv-cc { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(80px, -15px); } 50% { transform: translate(40px, 40px); } 75% { transform: translate(100px, 30px); } }
+@keyframes pv-tilt { 0%, 100% { transform: rotateX(0) rotateY(0); } 25% { transform: rotateX(15deg) rotateY(-20deg); } 50% { transform: rotateX(-12deg) rotateY(18deg); } 75% { transform: rotateX(10deg) rotateY(10deg); } }
+@keyframes pv-fall { 0%, 20% { transform: translate(0, 0) rotate(0); opacity: 0; } 25% { opacity: 1; } 90% { transform: translate(var(--dx), 110px) rotate(540deg); opacity: 1; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* 반복을 끄고 대표 장면(중간 지점)에서 정지 */
+  .pv-stage *,
+  .pv-stage *::after { animation-play-state: paused !important; animation-delay: -1.3s !important; }
+}
