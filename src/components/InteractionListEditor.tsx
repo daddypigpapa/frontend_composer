@@ -50,7 +50,7 @@ export const InteractionListEditor: React.FC<InteractionListEditorProps> = ({
           <Sparkles className="w-3.5 h-3.5 text-violet-600" />
           인터랙션 ({interactions.length})
         </div>
-        <span className="text-[10px] text-slate-400">
+        <span className="text-[10px] text-slate-500">
           프리셋: {MOTION_PRESETS[motionPreset].name}
         </span>
       </div>
@@ -77,7 +77,7 @@ export const InteractionListEditor: React.FC<InteractionListEditorProps> = ({
 
       {/* Attached interactions */}
       {interactions.length === 0 ? (
-        <p className="text-[11px] text-slate-400">적용된 인터랙션이 없습니다.</p>
+        <p className="text-[11px] text-slate-500">적용된 인터랙션이 없습니다.</p>
       ) : (
         <div className="space-y-2">
           {interactions.map((inter) => {
@@ -124,7 +124,7 @@ export const InteractionListEditor: React.FC<InteractionListEditorProps> = ({
                       type="button"
                       onClick={() => removeInteraction(target, inter.type)}
                       title="인터랙션 제거"
-                      className="p-1 rounded text-slate-400 hover:bg-red-100 hover:text-red-600 cursor-pointer"
+                      className="p-1 rounded text-slate-500 hover:bg-red-100 hover:text-red-600 cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>

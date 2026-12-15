@@ -35,5 +35,12 @@ for (const t of index.templates) {
   const families = [...design.matchAll(/fontFamily:\s*"?([^",\n]+)/g)].map((m) => m[1].replace(/'/g, '').trim());
   t.fonts = [...new Set(families)].slice(0, 2);
 }
+// 이 팩에 없는 항목(예: sync-krds.mjs가 넣은 KRDS)은 그대로 둔다
+const destIndex = join(dest, 'index.json');
+if (existsSync(destIndex)) {
+  const packSlugs = new Set(index.templates.map((t) => t.slug));
+  const kept = JSON.parse(readFileSync(destIndex, 'utf8')).templates.filter((t) => !packSlugs.has(t.slug));
+  index.templates.push(...kept);
+}
 writeFileSync(join(dest, 'index.json'), JSON.stringify(index, null, 2) + '\n');
 console.log(`디자인 스타일 ${n}개 복사 완료 → ${dest}`);

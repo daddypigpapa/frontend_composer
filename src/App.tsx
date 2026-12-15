@@ -18,6 +18,7 @@ import { TopBar } from './components/TopBar';
 import { COMPONENT_MAP, INTERACTION_MAP, LAYOUT_MAP } from './data/catalog';
 import { useDocStore } from './store/useDocStore';
 import { ComponentType, InteractionType, LayoutType } from './types/spec';
+import { checkSlotRect } from './utils/grid';
 
 export function App() {
   const doc = useDocStore((s) => s.doc);
@@ -33,6 +34,9 @@ export function App() {
   const undo = useDocStore((s) => s.undo);
   const redo = useDocStore((s) => s.redo);
   const showToast = useDocStore((s) => s.showToast);
+  const modalOpen = useDocStore((s) => s.showExportModal || s.showTemplateModal);
+  const breakpoint = useDocStore((s) => s.breakpoint);
+  const updateSectionSlotRects = useDocStore((s) => s.updateSectionSlotRects);
 
   const [dragLabel, setDragLabel] = useState<string | null>(null);
 
@@ -68,6 +72,40 @@ export function App() {
         return;
       }
 
+      // 드래그의 키보드 대안 (제안서 6.5): Alt+↑/↓ 섹션 순서, 화살표 영역 이동, Shift+화살표 크기
+      const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      // 모달이 열려 있으면 화살표는 모달 스크롤용이므로 캔버스를 건드리지 않는다
+      if (arrow && !isEditing && !modalOpen && selection.kind !== 'none') {
+        const [dx, dy] = arrow;
+        if (e.altKey) {
+          if (dy === 0) return;
+          e.preventDefault();
+          const from = doc.sections.findIndex((s) => s.id === selection.sectionId);
+          const to = from + dy;
+          if (from === -1 || to < 0 || to >= doc.sections.length) return;
+          reorderSections(from, to);
+          showToast(`${selection.sectionId} ${dy < 0 ? '위로' : '아래로'} 이동됨 (ID 유지)`);
+          return;
+        }
+        if (selection.kind !== 'slots' || selection.slotIds.length !== 1) return;
+        e.preventDefault();
+        const sec = doc.sections.find((s) => s.id === selection.sectionId);
+        const slot = sec?.slots.find((sl) => sl.id === selection.slotIds[0]);
+        if (!sec || !slot) return;
+        const r = slot.rect[breakpoint];
+        const next = e.shiftKey
+          ? { ...r, w: r.w + dx, h: r.h + dy }
+          : { ...r, x: r.x + dx, y: r.y + dy };
+        const err = checkSlotRect(sec, slot.id, breakpoint, next);
+        if (err) {
+          showToast(err);
+          return;
+        }
+        updateSectionSlotRects(sec.id, breakpoint, [{ slotId: slot.id, rect: next }]);
+        showToast(`${slot.id} ${e.shiftKey ? '크기' : '위치'} ${next.x},${next.y},${next.w},${next.h}`);
+        return;
+      }
+
       if ((e.key === 'Delete' || e.key === 'Backspace') && !isEditing) {
         if (selection.kind === 'section') {
           e.preventDefault();
@@ -90,7 +128,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selection, undo, redo, deleteSection, deleteSlot, deleteComponent]);
+  }, [selection, undo, redo, deleteSection, deleteSlot, deleteComponent, doc, breakpoint, reorderSections, updateSectionSlotRects, showToast, modalOpen]);
 
   const handleDragStart = (event: DragStartEvent) => {
     const data = event.active.data.current as Record<string, unknown> | undefined;
@@ -212,6 +250,12 @@ export function App() {
   return (
     <DndContext
       sensors={sensors}
+      // 키보드 센서가 없으므로 dnd-kit 기본 안내("Space로 집기") 대신 실제 조작법을 읽어 준다
+      accessibility={{
+        screenReaderInstructions: {
+          draggable: 'Enter로 선택한 곳에 추가합니다. 마우스로 끌어 놓을 수도 있습니다.',
+        },
+      }}
       collisionDetection={closestCenter}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
@@ -236,11 +280,14 @@ export function App() {
       <TemplateModal />
       <ExportModal />
 
-      {toastMessage && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-lg">
-          {toastMessage}
-        </div>
-      )}
+      {/* 작업 결과 알림: 항상 있는 live 영역이라 화면낭독기가 읽어 준다 */}
+      <div role="status" aria-live="polite" className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50">
+        {toastMessage && (
+          <div className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-lg">
+            {toastMessage}
+          </div>
+        )}
+      </div>
     </DndContext>
   );
 }

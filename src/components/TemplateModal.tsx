@@ -10,6 +10,14 @@ export const TemplateModal: React.FC = () => {
   const loadTemplate = useDocStore((s) => s.loadTemplate);
   const showToast = useDocStore((s) => s.showToast);
 
+  // ESC로 닫기
+  React.useEffect(() => {
+    if (!showTemplateModal) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setShowTemplateModal(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showTemplateModal, setShowTemplateModal]);
+
   if (!showTemplateModal) return null;
 
   return (
@@ -18,6 +26,9 @@ export const TemplateModal: React.FC = () => {
       onClick={() => setShowTemplateModal(false)}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="시작 템플릿 선택"
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-3xl rounded-xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
       >
@@ -35,7 +46,8 @@ export const TemplateModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowTemplateModal(false)}
-            className="p-1.5 rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            aria-label="닫기"
+            className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -43,12 +55,18 @@ export const TemplateModal: React.FC = () => {
 
         {/* Template Grid */}
         <div className="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {TEMPLATES.map((tpl) => {
+          {TEMPLATES.map((tpl, i) => {
             const previewDoc = tpl.build();
             const presetName = MOTION_PRESETS[tpl.preset].name;
+            const firstPublic = tpl.group === 'public' && TEMPLATES[i - 1]?.group !== 'public';
             return (
+              <React.Fragment key={tpl.id}>
+              {firstPublic && (
+                <h3 className="sm:col-span-2 mt-2 text-xs font-bold text-blue-900">
+                  공공 템플릿 — 공공 모드·KRDS 스타일·공공형 헤더·푸터가 켜진 상태로 시작
+                </h3>
+              )}
               <button
-                key={tpl.id}
                 type="button"
                 onClick={() => {
                   loadTemplate(tpl.id);
@@ -75,7 +93,7 @@ export const TemplateModal: React.FC = () => {
 
                 <div className="flex flex-wrap items-center gap-1 pt-2 border-t border-slate-100">
                   {previewDoc.sections.length === 0 ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
                       <FileCode2 className="w-3 h-3" /> 빈 캔버스에서 시작
                     </span>
                   ) : (
@@ -89,7 +107,7 @@ export const TemplateModal: React.FC = () => {
                         </span>
                       ))}
                       {previewDoc.sections.length > 5 && (
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-slate-500">
                           +{previewDoc.sections.length - 5}개 섹션
                         </span>
                       )}
@@ -97,6 +115,7 @@ export const TemplateModal: React.FC = () => {
                   )}
                 </div>
               </button>
+              </React.Fragment>
             );
           })}
         </div>

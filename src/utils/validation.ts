@@ -1,8 +1,10 @@
-import { COMPONENT_MAP } from '../data/catalog';
+import { IMAGE_SLOT_PATTERN, PUBLIC_OFF_BY_DEFAULT } from '../data/a11y';
+import { COMPONENT_MAP, INTERACTION_MAP } from '../data/catalog';
 import { Doc, ValidationWarning } from '../types/spec';
 
 export function validateDoc(doc: Doc): ValidationWarning[] {
   const warnings: ValidationWarning[] = [];
+  const isPublic = Boolean(doc.meta.publicMode);
   let warnIdx = 1;
   const push = (
     category: ValidationWarning['category'],
@@ -76,6 +78,16 @@ export function validateDoc(doc: Doc): ValidationWarning[] {
       );
     }
 
+    if (isPublic) {
+      for (const i of section.interactions.filter((x) => PUBLIC_OFF_BY_DEFAULT.includes(x.type))) {
+        push(
+          'accessibility',
+          `${section.id}(${section.label}): ${INTERACTION_MAP[i.type].name}은(는) 공공 모드에서 기본으로 끄는 인터랙션입니다.`,
+          section.id
+        );
+      }
+    }
+
     // Glassmorphism on a section without overlapping/background context
     // Sticky header floats over scrolled content, and hero with background media has backdrop.
     // Plain sections without background have nothing behind them to blur.
@@ -107,8 +119,53 @@ export function validateDoc(doc: Doc): ValidationWarning[] {
         );
       }
 
+      // 접근성: 이미지 영역의 대체 텍스트 메모 (공공 모드만 — 일반 모드는 §0-1 지시로 충분)
+      if (isPublic && IMAGE_SLOT_PATTERN.test(slot.name) && !slot.alt?.trim()) {
+        push(
+          'accessibility',
+          `${slot.id}(${slot.name}): 이미지 영역에 대체 텍스트 메모가 없습니다. 장식 이미지면 "장식"이라고 적으세요.`,
+          slot.id
+        );
+      }
+
+      if (isPublic) {
+        const restricted = [
+          ...slot.interactions,
+          ...slot.components.flatMap((c) => c.interactions),
+        ].filter((i) => PUBLIC_OFF_BY_DEFAULT.includes(i.type));
+        for (const i of restricted) {
+          push(
+            'accessibility',
+            `${slot.id}(${slot.name}): ${INTERACTION_MAP[i.type].name}은(는) 공공 모드에서 기본으로 끄는 인터랙션입니다. 움직임·포인터에 민감한 사용자에게 불편할 수 있습니다.`,
+            slot.id
+          );
+        }
+      }
+
       for (const comp of slot.components) {
         const meta = COMPONENT_MAP[comp.type];
+        const o = comp.options;
+        // 접근성 (제안서 6.3 ④)
+        if (comp.type === 'carousel' && o.autoplay && !o.pauseButton) {
+          push(
+            'accessibility',
+            `${comp.id}(${meta.name}): 자동 재생 Carousel에 정지·재생 버튼이 없습니다.`,
+            comp.id
+          );
+        }
+        if (comp.type === 'dropdown' && o.openMethod === 'hover') {
+          push(
+            'accessibility',
+            `${comp.id}(${meta.name}): 호버로만 열리는 Dropdown은 키보드·터치 사용자가 열 수 없습니다. 클릭으로 바꾸세요.`,
+            comp.id
+          );
+        }
+        if (
+          (comp.type === 'text-input' || comp.type === 'toggle') &&
+          !String(o.label ?? '').trim()
+        ) {
+          push('accessibility', `${comp.id}(${meta.name}): 라벨이 비어 있습니다.`, comp.id);
+        }
         // Overlay trigger check (§8)
         if (meta.requiresTrigger) {
           const trigger = String(comp.options.trigger ?? '').trim();

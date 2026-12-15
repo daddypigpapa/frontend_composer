@@ -44,6 +44,7 @@ export const LAYOUT_CATALOG: LayoutMeta[] = [
       shrinkOnScroll: true,
       shrinkHeight: 56,
       transparentToOpaque: false,
+      publicType: false, // 공공형: 정부 누리집 배너·본문 바로가기·통합검색·글자 크기·고대비 (KRDS)
     },
     createDefaultSlots: () => [
       { name: '로고', desktop: { x: 0, y: 0, w: 3, h: 1 }, tablet: { x: 0, y: 0, w: 4, h: 1 }, mobile: { x: 0, y: 0, w: 6, h: 1 } },
@@ -156,6 +157,7 @@ export const LAYOUT_CATALOG: LayoutMeta[] = [
       linkGroupCount: 4,
       showBottomBar: true,
       mobileLayout: 'accordion', // '1col' | '2col' | 'accordion'
+      publicType: false, // 공공형: 기관 주소·연락처·개인정보처리방침·저작권·웹 접근성 안내 (KRDS)
     },
     createDefaultSlots: () => [
       { name: '링크 묶음 1', desktop: { x: 0, y: 0, w: 3, h: 2 } },
@@ -337,6 +339,7 @@ export const COMPONENT_CATALOG: ComponentMeta[] = [
       visibleTablet: 2,
       visibleMobile: 1,
       autoplay: false,
+      pauseButton: false, // 자동 재생 정지·재생 버튼 (KWCAG 2.2.2)
       showArrows: true,
       showDots: true,
       infinite: true,

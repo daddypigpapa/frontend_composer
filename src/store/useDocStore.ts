@@ -4,6 +4,7 @@ import {
   COMPONENT_MAP,
   LAYOUT_MAP,
 } from '../data/catalog';
+import { PUBLIC_OFF_BY_DEFAULT } from '../data/a11y';
 import { TEMPLATE_MAP } from '../data/templates';
 import {
   Breakpoint,
@@ -120,6 +121,8 @@ export interface DocStore {
   loadTemplate: (templateId: TemplateId) => void;
   updateMeta: (patch: Partial<DocMeta>) => void;
   setMotionPreset: (preset: MotionPreset) => void;
+  /** 공공 모드 켜기/끄기. 켜면 KRDS 스타일·절제 프리셋을 적용하고 기본 끔 인터랙션을 뺀다. 뺀 개수를 돌려줌 */
+  setPublicMode: (on: boolean) => number;
 
   // Sections
   addSection: (layout: LayoutType, insertIndex?: number) => string;
@@ -139,7 +142,7 @@ export interface DocStore {
   updateSlot: (
     sectionId: string,
     slotId: string,
-    patch: Partial<Pick<Slot, 'name' | 'note' | 'hidden'>>
+    patch: Partial<Pick<Slot, 'name' | 'note' | 'hidden' | 'alt'>>
   ) => void;
   splitSlot: (
     sectionId: string,
@@ -300,6 +303,32 @@ export const useDocStore = create<DocStore>((set, get) => {
       commit((draft) => {
         draft.motionPreset = preset;
       });
+    },
+
+    setPublicMode: (on) => {
+      let removed = 0;
+      commit((draft) => {
+        draft.meta.publicMode = on;
+        if (!on) return;
+        // 제안서 6.6 ③: 켜면 KRDS·절제·제한 인터랙션이 한 번에 적용
+        draft.meta.designStyle = 'krds';
+        draft.meta.krdsLevel ??= 'recommended';
+        draft.meta.krdsImpl ??= 'tokens';
+        draft.motionPreset = 'subtle';
+        const strip = (list: Interaction[]) => {
+          const kept = list.filter((i) => !PUBLIC_OFF_BY_DEFAULT.includes(i.type));
+          removed += list.length - kept.length;
+          return kept;
+        };
+        for (const sec of draft.sections) {
+          sec.interactions = strip(sec.interactions);
+          for (const sl of sec.slots) {
+            sl.interactions = strip(sl.interactions);
+            for (const c of sl.components) c.interactions = strip(c.interactions);
+          }
+        }
+      });
+      return removed;
     },
 
     addSection: (layout, insertIndex) => {
@@ -507,6 +536,7 @@ export const useDocStore = create<DocStore>((set, get) => {
         if (!sl) return;
         if (patch.name !== undefined) sl.name = patch.name;
         if (patch.note !== undefined) sl.note = patch.note;
+        if (patch.alt !== undefined) sl.alt = patch.alt;
         if (patch.hidden !== undefined) {
           sl.hidden = { ...(sl.hidden ?? {}), ...patch.hidden };
         }

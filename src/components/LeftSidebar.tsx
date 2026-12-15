@@ -12,6 +12,7 @@ import {
   MessageSquareWarning,
   Layers,
   LayoutGrid,
+  ListTree,
   Monitor,
   Plus,
   Sparkles,
@@ -28,6 +29,8 @@ import {
   LAYOUT_CATALOG,
 } from '../data/catalog';
 import { MOTION_PRESETS } from '../data/presets';
+import { KRDS_COMPONENT, PUBLIC_OFF_BY_DEFAULT, PUBLIC_RESTRICTED } from '../data/a11y';
+import { StructureTree } from './StructureTree';
 import { useDocStore } from '../store/useDocStore';
 import {
   ComponentType,
@@ -93,6 +96,7 @@ interface DraggablePaletteItemProps {
   description: string;
   onQuickAdd: () => void;
   preview?: PreviewType;
+  badge?: string; // 공공 모드 표시 (KRDS 미수록·기본 끔·제한)
 }
 
 const DraggablePaletteItem: React.FC<DraggablePaletteItemProps> = ({
@@ -102,6 +106,7 @@ const DraggablePaletteItem: React.FC<DraggablePaletteItemProps> = ({
   description,
   onQuickAdd,
   preview,
+  badge,
 }) => {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id,
@@ -127,6 +132,14 @@ const DraggablePaletteItem: React.FC<DraggablePaletteItemProps> = ({
       onFocus={showPreview}
       onBlur={hidePreview}
       onPointerDownCapture={hidePreview}
+      // 드래그 대안: Enter로 선택된 곳에 바로 추가 (제안서 6.5)
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && e.target === e.currentTarget) {
+          e.preventDefault();
+          onQuickAdd();
+        }
+      }}
+      aria-label={`${name} — ${description}${badge ? ` (${badge})` : ''}. Enter로 추가`}
       className={`group flex items-center justify-between gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/40 cursor-grab active:cursor-grabbing ${
         isDragging ? 'opacity-40 ring-2 ring-blue-400' : ''
       }`}
@@ -134,7 +147,14 @@ const DraggablePaletteItem: React.FC<DraggablePaletteItemProps> = ({
       <div className="flex items-start gap-1.5 min-w-0">
         <GripVertical className="w-3.5 h-3.5 text-slate-300 group-hover:text-slate-500 mt-0.5 shrink-0" />
         <div className="min-w-0">
-          <div className="text-xs font-medium text-slate-800 truncate">{name}</div>
+          <div className="text-xs font-medium text-slate-800 truncate">
+            {name}
+            {badge && (
+              <span className="ml-1 rounded bg-amber-100 px-1 py-px text-[10px] font-semibold text-amber-900">
+                {badge}
+              </span>
+            )}
+          </div>
           <div className="text-[11px] text-slate-500 truncate">{description}</div>
         </div>
       </div>
@@ -146,7 +166,9 @@ const DraggablePaletteItem: React.FC<DraggablePaletteItemProps> = ({
         }}
         onPointerDown={(e) => e.stopPropagation()}
         title="클릭하여 바로 추가"
-        className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-blue-100 text-blue-600 transition-opacity cursor-pointer shrink-0"
+        aria-label={`${name} 바로 추가`}
+        tabIndex={-1}
+        className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 p-1 rounded hover:bg-blue-100 text-blue-600 transition-opacity cursor-pointer shrink-0"
       >
         <Plus className="w-3.5 h-3.5" />
       </button>
@@ -180,6 +202,8 @@ export const LeftSidebar: React.FC = () => {
   const addInteraction = useDocStore((s) => s.addInteraction);
   const applyRecommendedInteractions = useDocStore((s) => s.applyRecommendedInteractions);
   const showToast = useDocStore((s) => s.showToast);
+  const isPublic = useDocStore((s) => Boolean(s.doc.meta.publicMode));
+  const [showTree, setShowTree] = useState(false);
 
   // §4: 현재 단계의 트리만 펼치고 나머지는 접힘. 열린 트리를 다시 누르면 접힘
   const [openTree, setOpenTree] = useState<TreeKey | null>(TREE_OF_STEP[step]);
@@ -316,6 +340,15 @@ export const LeftSidebar: React.FC = () => {
       <div className="flex-1 overflow-y-auto divide-y divide-slate-200">
         <div>
           <TreeHeader
+            open={showTree}
+            onClick={() => setShowTree((v) => !v)}
+            icon={ListTree}
+            label="구조 목록 (키보드·화면낭독기)"
+          />
+          {showTree && <StructureTree />}
+        </div>
+        <div>
+          <TreeHeader
             open={openTree === 'layout'}
             onClick={() => toggleTree('layout')}
             icon={LayoutGrid}
@@ -359,6 +392,7 @@ export const LeftSidebar: React.FC = () => {
                       name={item.name}
                       description={item.description}
                       onQuickAdd={() => handleQuickAddComponent(item.type)}
+                      badge={isPublic && !KRDS_COMPONENT[item.type] ? 'KRDS 미수록' : undefined}
                     />
                   ))}
                 </div>
@@ -388,6 +422,15 @@ export const LeftSidebar: React.FC = () => {
                       name={item.name}
                       description={item.description}
                       onQuickAdd={() => handleQuickAddInteraction(item.type)}
+                      badge={
+                        !isPublic
+                          ? undefined
+                          : PUBLIC_OFF_BY_DEFAULT.includes(item.type)
+                            ? '공공 모드 기본 끔'
+                            : PUBLIC_RESTRICTED[item.type]
+                              ? '공공 모드 제한'
+                              : undefined
+                      }
                     />
                   ))}
                 </div>

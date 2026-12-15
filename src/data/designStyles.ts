@@ -16,11 +16,13 @@ export interface DesignStyleMeta {
   avoid_for: string;
   palette: string[]; // 미리보기용 (sync 스크립트가 preview.md에서 추출)
   fonts: string[];
+  source?: string; // frontend-slides 이외 출처 (예: KRDS). 없으면 DESIGN_STYLE_SOURCE
 }
 
 export const DESIGN_STYLES = (index.templates as DesignStyleMeta[])
   .slice()
-  .sort((a, b) => a.name.localeCompare(b.name));
+  // KRDS는 공공 표준이라 목록 맨 위에 고정 (제안서 6.4 ①)
+  .sort((a, b) => Number(b.slug === 'krds') - Number(a.slug === 'krds') || a.name.localeCompare(b.name));
 
 export const DESIGN_STYLE_SOURCE = 'zarazhangrui/frontend-slides (MIT License, Copyright (c) 2025 Zara Zhang)';
 

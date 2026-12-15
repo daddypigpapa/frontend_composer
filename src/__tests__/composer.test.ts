@@ -19,7 +19,7 @@ describe('Frontend Composer Core Specification', () => {
   });
 
   it('§6: all 5 start templates build cleanly with 0 warnings and valid 12-col rects', () => {
-    const nonBlank = TEMPLATES.filter((t) => t.id !== 'blank');
+    const nonBlank = TEMPLATES.filter((t) => t.id !== 'blank' && t.group !== 'public');
     expect(nonBlank).toHaveLength(5);
 
     for (const tpl of nonBlank) {
@@ -301,8 +301,9 @@ describe('Frontend Composer Core Specification', () => {
   });
 
   it('디자인 스타일: 34종 로드, 웹/슬라이드 장 구분, 원문 전체가 프롬프트 §5에 포함', async () => {
-    expect(DESIGN_STYLES).toHaveLength(34);
-    for (const st of DESIGN_STYLES) {
+    // frontend-slides 34종 + KRDS
+    expect(DESIGN_STYLES).toHaveLength(35);
+    for (const st of DESIGN_STYLES.filter((x) => x.slug !== 'krds')) {
       const md = await loadDesignStyle(st.slug)!;
       const parts = splitDesignDoc(md);
       expect(parts.tokens).toContain('colors:');

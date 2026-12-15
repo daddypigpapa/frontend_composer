@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "sync:styles": "node scripts/sync-design-styles.mjs"
+    "sync:styles": "node scripts/sync-design-styles.mjs",
+    "sync:krds": "node scripts/sync-krds.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

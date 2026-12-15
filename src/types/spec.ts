@@ -90,7 +90,13 @@ export type TemplateId =
   | 'admin-dashboard'
   | 'portfolio'
   | 'product-detail'
-  | 'blog-article';
+  | 'blog-article'
+  // 공공 시작 템플릿 (제안서 6.4 ④)
+  | 'gov-civil'
+  | 'gov-board'
+  | 'gov-dashboard'
+  | 'gov-event'
+  | 'gov-form';
 
 export interface GridRect {
   x: number;
@@ -120,6 +126,7 @@ export interface Slot {
   customRect?: Partial<Record<Breakpoint, boolean>>; // true if manually adjusted on tablet/mobile (§7.3)
   hidden?: Partial<Record<Breakpoint, boolean>>;
   note?: string; // optional behavioral note for prompt (e.g. mobile table->card)
+  alt?: string; // 이미지 영역의 대체 텍스트 메모 (프롬프트에 그대로 출력)
   components: ComponentItem[];
   interactions: Interaction[];
   counters: { component: number };
@@ -140,7 +147,15 @@ export interface DocMeta {
   purpose?: string;
   reference?: string;
   designStyle?: string; // frontend-slides 디자인 스타일 slug (src/data/designStyles.ts)
+  publicMode?: boolean; // 공공 모드: KWCAG·KRDS 규칙을 프롬프트에 넣음
+  krdsLevel?: KrdsLevel;
+  krdsImpl?: KrdsImpl;
 }
+
+// KRDS 서비스 패턴 적용 수준 (필수·권장·최적)
+export type KrdsLevel = 'required' | 'recommended' | 'optimal';
+// KRDS 구현 방식: HTML 키트 / React·Vue 컴포넌트 / 토큰만
+export type KrdsImpl = 'kit' | 'framework' | 'tokens';
 
 export interface Doc {
   meta: DocMeta;
@@ -159,7 +174,7 @@ export type SelectionTarget =
 export interface ValidationWarning {
   id: string;
   severity: 'warning';
-  category: 'trigger' | 'footer' | 'interaction';
+  category: 'trigger' | 'footer' | 'interaction' | 'accessibility';
   targetId?: string;
   message: string;
 }

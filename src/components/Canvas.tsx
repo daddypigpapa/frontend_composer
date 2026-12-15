@@ -53,7 +53,7 @@ export const Canvas: React.FC = () => {
         {doc.sections.length === 0 ? (
           <div className="h-[480px] flex flex-col items-center justify-center text-center px-6">
             <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center mb-3 shadow-2xs">
-              <LayoutGrid className="w-6 h-6 text-slate-400" />
+              <LayoutGrid className="w-6 h-6 text-slate-500" />
             </div>
             <p className="text-sm font-semibold text-slate-700 mb-1">
               왼쪽 사이드바에서 레이아웃을 드래그하거나 + 버튼으로 추가하세요

@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useDocStore } from '../store/useDocStore';
-import { generatePromptMarkdown } from '../utils/promptGenerator';
+import { generateA11yAuditPrompt, generatePromptMarkdown } from '../utils/promptGenerator';
 import { validateDoc } from '../utils/validation';
 
 function sanitizeFilename(title: string): string {
@@ -130,7 +130,7 @@ export const ExportModal: React.FC = () => {
   const setShowExportModal = useDocStore((s) => s.setShowExportModal);
   const showToast = useDocStore((s) => s.showToast);
 
-  const [tab, setTab] = useState<'preview' | 'raw'>('preview');
+  const [tab, setTab] = useState<'preview' | 'raw' | 'audit'>('preview');
   const [copied, setCopied] = useState(false);
 
   // 디자인 스타일 원문은 고른 것 하나만 필요할 때 불러온다
@@ -151,14 +151,26 @@ export const ExportModal: React.FC = () => {
       generatePromptMarkdown(doc, warnings, styleMd?.slug === styleSlug ? styleMd?.md : undefined),
     [doc, warnings, styleMd, styleSlug]
   );
+  // 두 번째 프롬프트: 생성된 코드를 ID별로 점검하게 하는 요청서 (제안서 6.3 ⑤)
+  const auditMd = useMemo(() => generateA11yAuditPrompt(doc), [doc]);
+
+  // ESC로 닫기
+  useEffect(() => {
+    if (!showExportModal) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setShowExportModal(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showExportModal, setShowExportModal]);
 
   if (!showExportModal) return null;
 
-  const filename = `${sanitizeFilename(doc.meta.title)}-design-spec.md`;
+  const isAudit = tab === 'audit';
+  const content = isAudit ? auditMd : markdown;
+  const filename = `${sanitizeFilename(doc.meta.title)}-${isAudit ? 'a11y-audit' : 'design-spec'}.md`;
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(markdown);
+      await navigator.clipboard.writeText(content);
       setCopied(true);
       showToast('프롬프트가 클립보드에 복사되었습니다.');
       setTimeout(() => setCopied(false), 1800);
@@ -168,7 +180,7 @@ export const ExportModal: React.FC = () => {
   };
 
   const handleDownload = () => {
-    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -186,6 +198,9 @@ export const ExportModal: React.FC = () => {
       onClick={() => setShowExportModal(false)}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="export-modal-title"
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-4xl rounded-xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
@@ -193,7 +208,7 @@ export const ExportModal: React.FC = () => {
         <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FileText className="w-4.5 h-4.5 text-slate-800" />
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 id="export-modal-title" className="text-sm font-bold text-slate-900">
               구축 설계 프롬프트 출력
             </h2>
             <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600">
@@ -203,7 +218,9 @@ export const ExportModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowExportModal(false)}
-            className="p-1.5 rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            aria-label="닫기"
+            autoFocus
+            className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -218,7 +235,10 @@ export const ExportModal: React.FC = () => {
             </div>
             <ul className="space-y-1 text-[11px] text-amber-800 pl-5 list-disc">
               {warnings.map((w) => (
-                <li key={w.id}>{w.message}</li>
+                <li key={w.id}>
+                  {w.category === 'accessibility' && <strong>[접근성] </strong>}
+                  {w.message}
+                </li>
               ))}
             </ul>
           </div>
@@ -248,6 +268,18 @@ export const ExportModal: React.FC = () => {
               }`}
             >
               원문
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('audit')}
+              aria-pressed={isAudit}
+              className={`px-3 py-1 rounded text-xs font-semibold cursor-pointer ${
+                isAudit
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              접근성 점검 요청서
             </button>
           </div>
 
@@ -279,6 +311,13 @@ export const ExportModal: React.FC = () => {
         <div className="flex-1 overflow-y-auto p-5 bg-white">
           {tab === 'preview' ? (
             <SimpleMarkdownPreview markdown={markdown} />
+          ) : isAudit ? (
+            <>
+              <p className="mb-3 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
+                AI 코딩 도구가 설계서로 코드를 만든 뒤, 같은 대화에 이 요청서를 붙여 넣으세요. 요소 ID별 적합/부적합 표를 받아 부적합 항목만 ID로 고칩니다.
+              </p>
+              <SimpleMarkdownPreview markdown={auditMd} />
+            </>
           ) : (
             <pre className="font-mono text-xs text-slate-800 whitespace-pre-wrap leading-relaxed bg-slate-50 border border-slate-200 rounded-lg p-4">
               {markdown}

@@ -371,7 +371,7 @@ export const SectionCanvasCard: React.FC<SectionCanvasCardProps> = ({ section })
               {...listeners}
               onClick={(e) => e.stopPropagation()}
               title="드래그하여 섹션 순서 이동"
-              className="p-0.5 text-slate-400 hover:text-slate-700 cursor-grab active:cursor-grabbing shrink-0"
+              className="p-0.5 text-slate-500 hover:text-slate-700 cursor-grab active:cursor-grabbing shrink-0"
             >
               <GripVertical className="w-4 h-4" />
             </button>
@@ -484,7 +484,7 @@ export const SectionCanvasCard: React.FC<SectionCanvasCardProps> = ({ section })
           <rect width="100%" height="100%" fill={`url(#cell-grid-${section.id})`} />
         </svg>
         {section.slots.length === 0 ? (
-          <div className="h-16 flex items-center justify-center text-xs text-slate-400">
+          <div className="h-16 flex items-center justify-center text-xs text-slate-500">
             영역이 없습니다.
           </div>
         ) : (
@@ -532,7 +532,7 @@ export const SectionCanvasCard: React.FC<SectionCanvasCardProps> = ({ section })
           onClick={(e) => e.stopPropagation()}
           className="fixed z-50 w-48 rounded-lg border border-slate-200 bg-white py-1 shadow-lg text-xs text-slate-700"
         >
-          <div className="px-2.5 py-1 text-[10px] font-semibold text-slate-400 border-b border-slate-100">
+          <div className="px-2.5 py-1 text-[10px] font-semibold text-slate-500 border-b border-slate-100">
             영역 {ctxMenu.slotId}
           </div>
           <button
@@ -576,7 +576,7 @@ export const SectionCanvasCard: React.FC<SectionCanvasCardProps> = ({ section })
           </button>
           {otherSections.length > 0 && (
             <div className="border-t border-slate-100 mt-1 pt-1">
-              <div className="px-3 py-0.5 text-[10px] text-slate-400">
+              <div className="px-3 py-0.5 text-[10px] text-slate-500">
                 다른 섹션으로 이동
               </div>
               {otherSections.slice(0, 5).map((targetSec) => (

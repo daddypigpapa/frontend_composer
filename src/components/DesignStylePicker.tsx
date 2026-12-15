@@ -76,12 +76,12 @@ export const DesignStylePicker: React.FC<{ value?: string; onChange: (slug?: str
       >
         {current && <Swatches colors={current.palette} />}
         <span className="flex-1 truncate">{current ? current.name : '선택 안 함'}</span>
-        <ChevronDown size={14} className="text-slate-400" />
+        <ChevronDown size={14} className="text-slate-500" />
       </button>
       {open && (
         <div className="absolute z-30 left-0 right-0 mt-1 rounded-md border border-slate-200 bg-white shadow-lg">
           <div className="p-1.5 border-b border-slate-100">
-            {shown ? <MiniCard s={shown} /> : <div className="h-[88px] grid place-items-center text-[11px] text-slate-400">항목에 마우스를 올리면 미리보기</div>}
+            {shown ? <MiniCard s={shown} /> : <div className="h-[88px] grid place-items-center text-[11px] text-slate-500">항목에 마우스를 올리면 미리보기</div>}
           </div>
           <ul role="listbox" className="max-h-64 overflow-y-auto py-1" onMouseLeave={() => setHover(null)}>
             <li role="option" aria-selected={!current} onClick={() => pick(undefined)} className="px-2 py-1 text-xs text-slate-500 cursor-pointer hover:bg-slate-100">
@@ -100,7 +100,7 @@ export const DesignStylePicker: React.FC<{ value?: string; onChange: (slug?: str
                   <Swatches colors={s.palette.slice(0, 5)} />
                 </span>
                 <span className="flex-1 truncate">{s.name}</span>
-                <span className="text-[10px] text-slate-400">{s.scheme}</span>
+                <span className="text-[10px] text-slate-500">{s.scheme}</span>
               </li>
             ))}
           </ul>

@@ -36,3 +36,17 @@
   width: 7px !important;
   height: 7px !important;
 }
+
+/* 도구 자체 접근성 (제안서 6.5): 키보드 초점을 항상 뚜렷하게, 움직임 줄이기 존중 */
+:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

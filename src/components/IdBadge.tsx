@@ -11,8 +11,8 @@ interface IdBadgeProps {
 
 const VARIANT_CLASSES: Record<NonNullable<IdBadgeProps['variant']>, string> = {
   section: 'bg-slate-800 text-white hover:bg-slate-700',
-  slot: 'bg-blue-600 text-white hover:bg-blue-500',
-  component: 'bg-emerald-600 text-white hover:bg-emerald-500',
+  slot: 'bg-blue-600 text-white hover:bg-blue-700',
+  component: 'bg-emerald-700 text-white hover:bg-emerald-800',
 };
 
 export const IdBadge: React.FC<IdBadgeProps> = ({

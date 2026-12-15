@@ -193,3 +193,23 @@ export function syncAutoResponsiveSlots(slots: Slot[]): Slot[] {
     },
   }));
 }
+
+/**
+ * 키보드·좌표 입력으로 영역을 옮기거나 늘릴 때의 규칙 (캔버스 드래그의 preventCollision과 같음).
+ * 문제가 없으면 null, 있으면 사용자에게 보여 줄 이유를 돌려준다.
+ */
+export function checkSlotRect(
+  section: { slots: Slot[] },
+  slotId: string,
+  bp: Breakpoint,
+  r: GridRect
+): string | null {
+  if (r.w < 1 || r.h < 1) return '폭과 높이는 1칸 이상이어야 합니다.';
+  if (r.x < 0 || r.y < 0 || r.x + r.w > GRID_COLS) return '12열 그리드 밖으로 나갈 수 없습니다.';
+  const hit = section.slots.find((o) => {
+    if (o.id === slotId || o.hidden?.[bp]) return false;
+    const q = o.rect[bp];
+    return q.x < r.x + r.w && r.x < q.x + q.w && q.y < r.y + r.h && r.y < q.y + q.h;
+  });
+  return hit ? `${hit.id}(${hit.name})와 겹쳐서 옮길 수 없습니다.` : null;
+}

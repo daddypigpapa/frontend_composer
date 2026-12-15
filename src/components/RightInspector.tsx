@@ -20,7 +20,9 @@ import {
 import { MOTION_PRESETS } from '../data/presets';
 import { useDocStore } from '../store/useDocStore';
 import { Breakpoint, ComponentItem, ComponentType, Section, Slot } from '../types/spec';
-import { canMergeRects } from '../utils/grid';
+import { canMergeRects, checkSlotRect } from '../utils/grid';
+import { KRDS_IMPLS, KRDS_LEVELS } from '../data/a11y';
+import { KrdsImpl, KrdsLevel } from '../types/spec';
 import { DESIGN_STYLES } from '../data/designStyles';
 import { DesignStylePicker } from './DesignStylePicker';
 import { IdBadge } from './IdBadge';
@@ -45,6 +47,7 @@ export const RightInspector: React.FC = () => {
   const reorderComponents = useDocStore((s) => s.reorderComponents);
   const deleteComponent = useDocStore((s) => s.deleteComponent);
   const showToast = useDocStore((s) => s.showToast);
+  const reorderSections = useDocStore((s) => s.reorderSections);
 
   // Collect all element IDs for trigger autocomplete suggestions
   const allElementIds = useMemo(() => {
@@ -75,7 +78,7 @@ export const RightInspector: React.FC = () => {
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
             문서 정보
           </h2>
-          <p className="text-[11px] text-slate-400 mt-0.5">
+          <p className="text-[11px] text-slate-500 mt-0.5">
             캔버스 요소를 선택하면 해당 요소의 속성이 표시됩니다.
           </p>
         </div>
@@ -116,9 +119,46 @@ export const RightInspector: React.FC = () => {
             />
           </label>
 
+          {doc.meta.publicMode && (
+            <fieldset className="rounded-md border border-blue-200 bg-blue-50/60 p-2.5 space-y-2">
+              <legend className="px-1 text-xs font-bold text-blue-900">공공 모드 (KRDS)</legend>
+              <label className="block">
+                <span className="text-[11px] font-semibold text-slate-700">적용 수준</span>
+                <select
+                  value={doc.meta.krdsLevel ?? 'recommended'}
+                  onChange={(e) => updateMeta({ krdsLevel: e.target.value as KrdsLevel })}
+                  className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                >
+                  {(Object.keys(KRDS_LEVELS) as KrdsLevel[]).map((k) => (
+                    <option key={k} value={k}>
+                      {KRDS_LEVELS[k].label} — {KRDS_LEVELS[k].line}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="text-[11px] font-semibold text-slate-700">구현 방식</span>
+                <select
+                  value={doc.meta.krdsImpl ?? 'tokens'}
+                  onChange={(e) => updateMeta({ krdsImpl: e.target.value as KrdsImpl })}
+                  className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                >
+                  {(Object.keys(KRDS_IMPLS) as KrdsImpl[]).map((k) => (
+                    <option key={k} value={k}>
+                      {KRDS_IMPLS[k].label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="text-[11px] leading-snug text-slate-600">
+                내부 업무 화면은 필수, 국민이 쓰는 누리집은 권장 이상을 고르세요. {KRDS_IMPLS[doc.meta.krdsImpl ?? 'tokens'].line}
+              </p>
+            </fieldset>
+          )}
+
           <div>
             <span className="text-xs font-semibold text-slate-700">
-              디자인 스타일 (frontend-slides {DESIGN_STYLES.length}종)
+              디자인 스타일 ({DESIGN_STYLES.length}종)
             </span>
             <DesignStylePicker
               value={doc.meta.designStyle}
@@ -131,7 +171,7 @@ export const RightInspector: React.FC = () => {
                   <div className="font-medium text-slate-800">{st.tagline}</div>
                   <div>분위기: {[...st.mood, ...st.tone].join(', ')}</div>
                   <div>어울림: {st.best_for}</div>
-                  <div className="text-slate-400">프롬프트 출력 §5에 이 스타일 문서 전체가 들어갑니다.</div>
+                  <div className="text-slate-500">프롬프트 출력 §5에 이 스타일 문서 전체가 들어갑니다.</div>
                 </div>
               ) : null;
             })()}
@@ -162,7 +202,7 @@ export const RightInspector: React.FC = () => {
   );
   if (!section) {
     return (
-      <aside className="w-76 shrink-0 border-l border-slate-200 bg-white p-4 text-xs text-slate-400">
+      <aside className="w-76 shrink-0 border-l border-slate-200 bg-white p-4 text-xs text-slate-500">
         선택한 요소를 찾을 수 없습니다.
       </aside>
     );
@@ -179,6 +219,30 @@ export const RightInspector: React.FC = () => {
             <span className="text-xs font-bold text-slate-800">
               {LAYOUT_MAP[section.layout].name}
             </span>
+          </div>
+          {/* 드래그 대안: 버튼으로 순서 바꾸기 (Alt+↑/↓와 같음) */}
+          <div className="flex items-center gap-1">
+            {([-1, 1] as const).map((d) => {
+              const idx = doc.sections.findIndex((s) => s.id === section.id);
+              const to = idx + d;
+              const Icon = d < 0 ? ArrowUp : ArrowDown;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  disabled={to < 0 || to >= doc.sections.length}
+                  onClick={() => {
+                    reorderSections(idx, to);
+                    showToast(`${section.id} ${d < 0 ? '위로' : '아래로'} 이동됨 (ID 유지)`);
+                  }}
+                  aria-label={d < 0 ? '섹션 위로 이동' : '섹션 아래로 이동'}
+                  title={d < 0 ? '위로 (Alt+↑)' : '아래로 (Alt+↓)'}
+                  className="p-1 rounded border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -249,6 +313,16 @@ export const RightInspector: React.FC = () => {
                   }
                 />
                 <span>배경 투명 → 불투명 전환</span>
+              </label>
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(o.publicType)}
+                  onChange={(e) =>
+                    updateSectionOptions(section.id, { publicType: e.target.checked })
+                  }
+                />
+                <span>공공형 (누리집 배너·본문 바로가기·통합검색·글자 크기·고대비)</span>
               </label>
             </>
           )}
@@ -570,6 +644,16 @@ export const RightInspector: React.FC = () => {
                   <option value="accordion">링크 묶음 접기 (Accordion)</option>
                 </select>
               </label>
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(o.publicType)}
+                  onChange={(e) =>
+                    updateSectionOptions(section.id, { publicType: e.target.checked })
+                  }
+                />
+                <span>공공형 (기관 정보·개인정보처리방침·저작권·접근성 안내)</span>
+              </label>
             </>
           )}
         </div>
@@ -668,7 +752,7 @@ export const RightInspector: React.FC = () => {
             type="button"
             onClick={() => deleteSlot(section.id, slot.id)}
             title="영역 삭제"
-            className="p-1 rounded text-slate-400 hover:bg-red-100 hover:text-red-600 cursor-pointer"
+            className="p-1 rounded text-slate-500 hover:bg-red-100 hover:text-red-600 cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -708,16 +792,33 @@ export const RightInspector: React.FC = () => {
                 개별 지정됨 (초기화)
               </button>
             ) : (
-              <span className="text-[10px] text-slate-400">
+              <span className="text-[10px] text-slate-500">
                 {breakpoint === 'desktop' ? '기본 배치' : '자동 배치'}
               </span>
             )}
           </div>
+          {/* 드래그 대안: 좌표 직접 입력 (선택 후 화살표·Shift+화살표와 같은 규칙) */}
           <div className="grid grid-cols-4 gap-1 text-center font-mono text-[11px]">
-            <div className="rounded bg-white border border-slate-200 py-1">x:{activeRect.x}</div>
-            <div className="rounded bg-white border border-slate-200 py-1">y:{activeRect.y}</div>
-            <div className="rounded bg-white border border-slate-200 py-1">w:{activeRect.w}</div>
-            <div className="rounded bg-white border border-slate-200 py-1">h:{activeRect.h}</div>
+            {(['x', 'y', 'w', 'h'] as const).map((k) => (
+              <label key={k} className="flex items-center gap-0.5 rounded bg-white border border-slate-200 px-1">
+                <span aria-hidden="true">{k}:</span>
+                <input
+                  type="number"
+                  min={k === 'w' || k === 'h' ? 1 : 0}
+                  max={k === 'x' ? 11 : k === 'w' ? 12 : undefined}
+                  value={activeRect[k]}
+                  aria-label={`${BREAKPOINT_CONFIG[breakpoint].label} ${{ x: '가로 위치', y: '세로 위치', w: '폭', h: '높이' }[k]} (칸)`}
+                  onChange={(e) => {
+                    if (e.target.value === '') return; // 지우는 중에는 0으로 저장하지 않음
+                    const next = { ...activeRect, [k]: Number(e.target.value) };
+                    const err = checkSlotRect(section, slot.id, breakpoint, next);
+                    if (err) showToast(err);
+                    else updateSectionSlotRects(section.id, breakpoint, [{ slotId: slot.id, rect: next }]);
+                  }}
+                  className="w-full min-w-0 py-1 text-center bg-transparent"
+                />
+              </label>
+            ))}
           </div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-medium text-slate-600">아래 높이 (1칸씩)</span>
@@ -805,6 +906,18 @@ export const RightInspector: React.FC = () => {
           </div>
         </div>
 
+        {/* 대체 텍스트 (KWCAG 1.1.1) */}
+        <label className="block">
+          <span className="text-xs font-semibold text-slate-700">대체 텍스트 메모 (이미지 영역)</span>
+          <input
+            type="text"
+            value={slot.alt ?? ''}
+            onChange={(e) => updateSlot(section.id, slot.id, { alt: e.target.value })}
+            placeholder='예: 2026 시민 공모전 포스터 / 장식이면 "장식"'
+            className="mt-1 w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
+          />
+        </label>
+
         {/* Optional behavior note */}
         <label className="block">
           <span className="text-xs font-semibold text-slate-700">동작 메모 (선택)</span>
@@ -868,7 +981,7 @@ export const RightInspector: React.FC = () => {
                       type="button"
                       disabled={idx === 0}
                       onClick={() => reorderComponents(section.id, slot.id, idx, idx - 1)}
-                      className="p-0.5 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                      className="p-0.5 text-slate-500 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
                     >
                       <ArrowUp className="w-3 h-3" />
                     </button>
@@ -876,14 +989,14 @@ export const RightInspector: React.FC = () => {
                       type="button"
                       disabled={idx === slot.components.length - 1}
                       onClick={() => reorderComponents(section.id, slot.id, idx, idx + 1)}
-                      className="p-0.5 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                      className="p-0.5 text-slate-500 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
                     >
                       <ArrowDown className="w-3 h-3" />
                     </button>
                     <button
                       type="button"
                       onClick={() => deleteComponent(section.id, slot.id, comp.id)}
-                      className="p-0.5 text-slate-400 hover:text-red-600 cursor-pointer"
+                      className="p-0.5 text-slate-500 hover:text-red-600 cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
@@ -926,7 +1039,7 @@ export const RightInspector: React.FC = () => {
           type="button"
           onClick={() => deleteComponent(section.id, slot.id, comp.id)}
           title="컴포넌트 삭제"
-          className="p-1 rounded text-slate-400 hover:bg-red-100 hover:text-red-600 cursor-pointer"
+          className="p-1 rounded text-slate-500 hover:bg-red-100 hover:text-red-600 cursor-pointer"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -1328,6 +1441,16 @@ export const RightInspector: React.FC = () => {
               />
               <span>자동 재생</span>
             </label>
+            {Boolean(o.autoplay) && (
+              <label className="flex items-center gap-2 text-xs cursor-pointer pl-5">
+                <input
+                  type="checkbox"
+                  checked={Boolean(o.pauseButton)}
+                  onChange={(e) => updateOpt({ pauseButton: e.target.checked })}
+                />
+                <span>정지·재생 버튼 (접근성 필수)</span>
+              </label>
+            )}
             <label className="flex items-center gap-2 text-xs cursor-pointer">
               <input
                 type="checkbox"
