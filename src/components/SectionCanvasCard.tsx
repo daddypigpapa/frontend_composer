@@ -1,3 +1,4 @@
+// 캔버스의 섹션 하나 — 12열 그리드 배치·크기 조절·우클릭 메뉴·병합
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import GridLayout, { Layout } from 'react-grid-layout';
 import { useDroppable } from '@dnd-kit/core';
