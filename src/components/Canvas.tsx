@@ -1,3 +1,4 @@
+// 가운데 캔버스 — 현재 기준폭으로 섹션을 쌓아 보여 줌
 import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
