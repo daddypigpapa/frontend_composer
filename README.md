@@ -28,6 +28,8 @@ npm run build   # dist/index.html 한 파일로 빌드
 
 ## 폴더·파일 구조
 
+각 폴더에도 그 폴더의 파일 설명을 담은 `README.md`가 있습니다.
+
 ```
 frontend_composer/
 ├─ .claude/                     Claude Code 설정
