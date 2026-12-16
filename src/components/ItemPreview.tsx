@@ -1,3 +1,4 @@
+// 팔레트 항목의 작은 움직이는 미리보기 그림
 import React from 'react';
 import { ComponentType, InteractionType, LayoutType } from '../types/spec';
 import './itemPreview.css';
