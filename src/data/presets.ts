@@ -1,3 +1,4 @@
+// 인터랙션 프리셋 3종(subtle·smooth·lively)과 모션 기본값
 import { INTERACTION_CATALOG } from './catalog';
 import { InteractionType, MotionPreset } from '../types/spec';
 
