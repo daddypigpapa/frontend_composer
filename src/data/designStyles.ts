@@ -26,7 +26,8 @@ export const DESIGN_STYLES = (index.templates as DesignStyleMeta[])
 
 export const DESIGN_STYLE_SOURCE = 'zarazhangrui/frontend-slides (MIT License, Copyright (c) 2025 Zara Zhang)';
 
-const loaders = import.meta.glob<string>('./design-styles/*.md', {
+// 폴더 안내용 README.md는 디자인 스타일이 아니므로 뺀다
+const loaders = import.meta.glob<string>(['./design-styles/*.md', '!./design-styles/README.md'], {
   query: '?raw',
   import: 'default',
 });
