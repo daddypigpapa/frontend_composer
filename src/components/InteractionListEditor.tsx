@@ -1,3 +1,4 @@
+// 인터랙션 목록 편집 — 트리거·대상 ID·옵션·프리셋
 import React from 'react';
 import { RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import {
