@@ -1,3 +1,4 @@
+// 웹 접근성·KRDS 공공 모드 테스트 — 규칙 누락·경고·공공 템플릿
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   A11Y_BASELINE,
