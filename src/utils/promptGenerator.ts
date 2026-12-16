@@ -1,3 +1,4 @@
+// 문서를 설계 프롬프트 Markdown으로 변환·접근성 점검 요청서 생성
 import {
   A11Y_BASELINE,
   COMPONENT_A11Y,
