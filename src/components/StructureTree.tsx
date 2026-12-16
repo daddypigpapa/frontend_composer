@@ -1,3 +1,4 @@
+// 구조 목록 — 키보드·화면낭독기로 섹션·영역·컴포넌트 선택
 import React from 'react';
 import { COMPONENT_MAP, LAYOUT_MAP } from '../data/catalog';
 import { useDocStore } from '../store/useDocStore';
