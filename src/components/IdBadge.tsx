@@ -1,3 +1,4 @@
+// 요소 고유 ID 배지 — 캔버스에서는 영역 이동 손잡이
 import React, { useRef } from 'react';
 import { GripVertical } from 'lucide-react';
 import { useDocStore } from '../store/useDocStore';
