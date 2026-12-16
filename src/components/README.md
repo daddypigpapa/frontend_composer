@@ -17,3 +17,5 @@
 | `ItemPreview.tsx` | 팔레트 항목의 작은 움직이는 미리보기 그림 |
 | `itemPreview.css` | `ItemPreview`의 애니메이션(keyframes) |
 | `IdBadge.tsx` | 요소 고유 ID 배지. 캔버스에서는 영역을 끌어 옮기는 손잡이 |
+
+각 파일 맨 위 주석과 GitHub 파일 목록에도 같은 설명이 있습니다.
