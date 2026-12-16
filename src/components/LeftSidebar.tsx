@@ -1,3 +1,4 @@
+// 왼쪽 사이드바 — 레이아웃·컴포넌트·인터랙션 목록과 미리보기 카드
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ItemPreview, PreviewType } from './ItemPreview';
