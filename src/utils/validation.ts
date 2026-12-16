@@ -1,3 +1,4 @@
+// 출력 전 검증 — 푸터·인터랙션·접근성·트리거 ID 경고
 import { IMAGE_SLOT_PATTERN, PUBLIC_OFF_BY_DEFAULT } from '../data/a11y';
 import { COMPONENT_MAP, INTERACTION_MAP } from '../data/catalog';
 import { Doc, ValidationWarning } from '../types/spec';
