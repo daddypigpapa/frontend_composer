@@ -1,3 +1,4 @@
+// 디자인 스타일 목록·불러오기·웹/슬라이드 부분 나누기
 /// <reference types="vite/client" />
 // frontend-slides(MIT, zarazhangrui/frontend-slides)의 디자인 스타일 34종.
 // 파일은 scripts/sync-design-styles.mjs로 복사한다. 본문(design.md)은 선택했을 때만 불러온다.
