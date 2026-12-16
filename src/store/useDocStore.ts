@@ -1,3 +1,4 @@
+// zustand 전역 상태 — 문서 편집 동작·되돌리기(80단계)·localStorage 자동 저장
 import { create } from 'zustand';
 import {
   canAttachInteraction,
