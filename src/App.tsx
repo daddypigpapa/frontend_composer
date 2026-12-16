@@ -1,3 +1,4 @@
+// 전체 화면 배치·드래그 앤 드롭 처리·전역 단축키
 import React, { useEffect, useState } from 'react';
 import {
   DndContext,
