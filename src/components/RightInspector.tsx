@@ -1,3 +1,4 @@
+// 오른쪽 속성 패널 — 선택한 문서·섹션·영역·컴포넌트 편집
 import React, { useMemo } from 'react';
 import {
   AlertTriangle,
