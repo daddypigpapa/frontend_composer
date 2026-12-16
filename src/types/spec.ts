@@ -1,3 +1,4 @@
+// 문서 데이터 구조 타입 — 기준폭·섹션·영역·컴포넌트·인터랙션·그리드 좌표
 export type Breakpoint = 'desktop' | 'tablet' | 'mobile';
 
 export type Step = 1 | 2 | 3;
