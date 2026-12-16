@@ -1,3 +1,4 @@
+<!-- 브라우저 탭 아이콘 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="240 240 544 544">
   <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="256" y1="256" x2="768" y2="768">
     <stop offset=".15" stop-color="#0058d2"/>
