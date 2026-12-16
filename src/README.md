@@ -15,3 +15,5 @@
 | `index.css` | 전역 CSS (Tailwind 불러오기) |
 
 데이터 흐름: 사용자가 `components/`에서 조작 → `store/useDocStore.ts`가 문서를 바꾸고 저장 → 출력할 때 `utils/validation.ts`로 검사하고 `utils/promptGenerator.ts`로 Markdown 프롬프트를 만듭니다.
+
+각 파일 맨 위 주석과 GitHub 파일 목록에도 같은 설명이 있습니다.
