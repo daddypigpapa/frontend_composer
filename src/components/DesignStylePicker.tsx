@@ -1,3 +1,4 @@
+// 디자인 스타일 드롭다운 — 색 견본·글꼴 미리보기
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { DESIGN_STYLES, DesignStyleMeta } from '../data/designStyles';
