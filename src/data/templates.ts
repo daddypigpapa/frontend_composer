@@ -1,3 +1,4 @@
+// 시작 템플릿 11종 — 빈 페이지·일반 5종·공공 5종
 import { COMPONENT_MAP, LAYOUT_MAP } from './catalog';
 import {
   Breakpoint,
