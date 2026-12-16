@@ -1,3 +1,4 @@
+// 상단 바 — 새로 만들기·공공 모드·되돌리기·단계·기준폭·프롬프트 출력
 import React, { useMemo } from 'react';
 import {
   AlertTriangle,
