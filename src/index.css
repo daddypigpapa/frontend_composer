@@ -1,3 +1,4 @@
+/* 전역 CSS — Tailwind 불러오기와 공통 스타일 */
 @import "tailwindcss";
 @import "react-grid-layout/css/styles.css";
 @import "react-resizable/css/styles.css";
