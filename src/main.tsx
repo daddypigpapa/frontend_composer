@@ -1,3 +1,4 @@
+// React 진입점 — App을 #root에 렌더링
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
