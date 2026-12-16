@@ -1,3 +1,4 @@
+// 기준폭 설정과 레이아웃·컴포넌트·인터랙션 카탈로그
 import {
   Breakpoint,
   ComponentType,
