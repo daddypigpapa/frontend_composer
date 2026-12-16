@@ -1,3 +1,4 @@
+// 프롬프트 출력 대화상자 — 경고·디자인 스타일·복사·다운로드·점검 요청서
 import React, { useEffect, useMemo, useState } from 'react';
 import { loadDesignStyle } from '../data/designStyles';
 import {
