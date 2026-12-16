@@ -1,3 +1,4 @@
+// 시작 템플릿 선택 대화상자 — 일반·공공 템플릿
 import React from 'react';
 import { FileCode2, LayoutTemplate, X } from 'lucide-react';
 import { MOTION_PRESETS } from '../data/presets';
