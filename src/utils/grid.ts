@@ -1,3 +1,4 @@
+// 12열 그리드 계산 — 태블릿·모바일 배치 자동 생성·병합·분할·위치 검사
 import { Breakpoint, GridRect, Slot } from '../types/spec';
 
 export const GRID_COLS = 12;
