@@ -1,3 +1,4 @@
+// frontend-slides 디자인 스타일 34종 복사 스크립트 (npm run sync:styles)
 // frontend-slides(MIT)의 디자인 스타일 34종을 src/data/design-styles/로 복사한다.
 // 사용: npm run sync:styles [-- <bold-template-pack 폴더 경로>]
 // 기본 경로: ~/.claude/skills/frontend-slides/bold-template-pack (이 PC에 설치된 스킬)
