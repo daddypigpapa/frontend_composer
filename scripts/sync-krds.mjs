@@ -1,3 +1,4 @@
+// KRDS 공식 토큰으로 krds.md 생성 스크립트 (npm run sync:krds)
 // KRDS(대한민국 정부 디자인 시스템) 공식 토큰으로 디자인 스타일 문서 krds.md를 만든다.
 // 값은 손으로 옮기지 않는다. KRDS가 개정되면 이 스크립트를 다시 실행만 한다 (제안서 6.4 ①).
 // 사용: npm run sync:krds [-- <krds_tokens.css 로컬 경로 또는 URL>]
