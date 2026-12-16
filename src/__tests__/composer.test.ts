@@ -1,3 +1,4 @@
+// 핵심 명세 테스트 — 템플릿·ID 규칙·분할·병합·되돌리기·프롬프트 출력
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   canAttachInteraction,
