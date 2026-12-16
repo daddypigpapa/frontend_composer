@@ -1,3 +1,4 @@
+// TypeScript 설정 — strict, ES2022, src만 대상
 {
   "compilerOptions": {
     "target": "ES2022",
