@@ -1,3 +1,4 @@
+// 웹 접근성(KWCAG 2.2) 규칙·공공 모드 제한·KRDS 컴포넌트 대응표
 // 웹 접근성(KWCAG 2.2 · WCAG 2.2 AA)과 KRDS 규칙 데이터 (제안서 6장).
 // Record 타입이라 컴포넌트·인터랙션이 늘면 여기 규칙이 없을 때 tsc가 실패한다.
 import { ComponentType, InteractionType, KrdsImpl, KrdsLevel } from '../types/spec';
