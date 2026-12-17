@@ -34,9 +34,9 @@ describe('제안서 6장: 웹 접근성·KRDS', () => {
     expect(md).not.toContain('KRDS 대응');
   });
 
-  it('6.6-2: 컴포넌트 30종·인터랙션 30종 모두 접근성 규칙 보유, 컴포넌트 줄 아래 출력', () => {
-    expect(COMPONENT_CATALOG).toHaveLength(30);
-    expect(INTERACTION_CATALOG).toHaveLength(30);
+  it('6.6-2: 컴포넌트 51종·인터랙션 42종 모두 접근성 규칙 보유, 컴포넌트 줄 아래 출력', () => {
+    expect(COMPONENT_CATALOG).toHaveLength(51);
+    expect(INTERACTION_CATALOG).toHaveLength(42);
     for (const c of COMPONENT_CATALOG) expect(COMPONENT_A11Y[c.type]?.length).toBeGreaterThan(10);
     for (const i of INTERACTION_CATALOG) expect(INTERACTION_A11Y[i.type]?.length).toBeGreaterThan(5);
 
@@ -138,7 +138,7 @@ describe('제안서 6장: 웹 접근성·KRDS', () => {
     expect(out).not.toContain('MIT License');
   });
 
-  it('6.6-6: KRDS 컴포넌트 대응표 — 30종 모두 정의, 공공 모드 컴포넌트 줄에 표기', () => {
+  it('6.6-6: KRDS 컴포넌트 대응표 — 51종 모두 정의, 공공 모드 컴포넌트 줄에 표기', () => {
     for (const c of COMPONENT_CATALOG) expect(KRDS_COMPONENT).toHaveProperty(c.type);
     store().setPublicMode(true);
     const sid = store().addSection('single');
