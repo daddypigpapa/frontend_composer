@@ -24,6 +24,10 @@ export type ComponentType =
   | 'snackbar'
   | 'carousel'
   | 'skeleton'
+  | 'button'
+  | 'popover'
+  | 'command-palette'
+  | 'coach-mark'
   // 입력
   | 'text-input'
   | 'radio'
@@ -32,6 +36,10 @@ export type ComponentType =
   | 'select-box'
   | 'combobox'
   | 'slider'
+  | 'date-picker'
+  | 'file-upload'
+  | 'segmented'
+  | 'rating'
   // 내비게이션
   | 'breadcrumb'
   | 'pagination'
@@ -39,6 +47,10 @@ export type ComponentType =
   | 'bottom-nav'
   | 'hamburger'
   | 'fab'
+  | 'stepper'
+  | 'mega-menu'
+  | 'toc'
+  | 'language-switcher'
   // 피드백·데이터
   | 'spinner'
   | 'progress-bar'
@@ -46,7 +58,17 @@ export type ComponentType =
   | 'alert'
   | 'empty-state'
   | 'data-table'
-  | 'divider';
+  | 'divider'
+  | 'list'
+  | 'timeline'
+  | 'avatar'
+  | 'stat'
+  | 'code-block'
+  // 미디어
+  | 'video'
+  | 'chart'
+  | 'map'
+  | 'before-after';
 
 export type InteractionType =
   | 'hover'
@@ -57,6 +79,14 @@ export type InteractionType =
   | 'parallax'
   | 'scroll-snap'
   | 'micro-interaction'
+  | 'ripple'
+  | 'shake'
+  | 'spotlight'
+  | 'drag-sort'
+  | 'swipe'
+  | 'hotspot'
+  | 'zoom-lens'
+  | 'ambient-gradient'
   // 모션
   | 'slide'
   | 'scale'
@@ -81,7 +111,11 @@ export type InteractionType =
   | 'magnetic-button'
   | 'custom-cursor'
   | 'tilt-3d'
-  | 'confetti';
+  | 'confetti'
+  | 'sticky-stack'
+  | 'scroll-progress'
+  | 'smooth-scroll'
+  | 'preloader';
 
 export type MotionPreset = 'subtle' | 'smooth' | 'lively';
 
