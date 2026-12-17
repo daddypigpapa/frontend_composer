@@ -205,6 +205,11 @@
 @keyframes pv-tilt { 0%, 100% { transform: rotateX(0) rotateY(0); } 25% { transform: rotateX(15deg) rotateY(-20deg); } 50% { transform: rotateX(-12deg) rotateY(18deg); } 75% { transform: rotateX(10deg) rotateY(10deg); } }
 @keyframes pv-fall { 0%, 20% { transform: translate(0, 0) rotate(0); opacity: 0; } 25% { opacity: 1; } 90% { transform: translate(var(--dx), 110px) rotate(540deg); opacity: 1; } 100% { opacity: 0; } }
 
+/* 추가 인터랙션 */
+@keyframes pv-shake { 0%, 30%, 60%, 100% { transform: translateX(0); } 34%, 42%, 50% { transform: translateX(-6px); } 38%, 46%, 54% { transform: translateX(6px); } }
+@keyframes pv-preload { 0%, 55% { transform: scaleY(1); } 70%, 90% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+@keyframes pv-preload-bar { 0%, 5% { transform: scaleX(0); opacity: 1; } 50% { transform: scaleX(1); opacity: 1; } 56%, 100% { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   /* 반복을 끄고 대표 장면(중간 지점)에서 정지 */
   .pv-stage *,
