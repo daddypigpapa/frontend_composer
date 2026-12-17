@@ -174,9 +174,9 @@ describe('Frontend Composer Core Specification', () => {
     }
 
     const warnings = validateDoc(useDocStore.getState().doc);
-    // modal, drawer, toast, snackbar = 4 missing triggers
+    // modal, drawer, toast, snackbar, popover, command-palette = 6 missing triggers
     const triggerWarnings = warnings.filter((w) => w.category === 'trigger');
-    expect(triggerWarnings).toHaveLength(4);
+    expect(triggerWarnings).toHaveLength(6);
   });
 
   it('§9: interaction target rules, preset vs custom override, batch apply, and conflict warnings', () => {
@@ -263,7 +263,7 @@ describe('Frontend Composer Core Specification', () => {
 
   it('모션·텍스트·스크린 카테고리: 개수, 모션 듀레이션·딜레이 프리셋 기본값, 영역에 적용', () => {
     const count = (c: string) => INTERACTION_CATALOG.filter((i) => i.category === c).length;
-    expect([count('interaction'), count('motion'), count('text'), count('screen')]).toEqual([8, 6, 8, 8]);
+    expect([count('interaction'), count('motion'), count('text'), count('screen')]).toEqual([16, 6, 8, 12]);
 
     expect(getEffectiveInteractionOptions('subtle', 'slide', {}, false)).toEqual({ durationMs: 150, delayMs: 0 });
     expect(getEffectiveInteractionOptions('lively', 'spring', {}, false)).toEqual({ durationMs: 450, delayMs: 0 });
@@ -281,9 +281,9 @@ describe('Frontend Composer Core Specification', () => {
     expect(canAttachInteraction('typewriter', 'section').allowed).toBe(false);
   });
 
-  it('입력·내비게이션·피드백 컴포넌트: 개수, 기본 옵션, 프롬프트 출력', () => {
+  it('입력·내비게이션·피드백·미디어 컴포넌트: 개수, 기본 옵션, 프롬프트 출력', () => {
     const count = (c: string) => COMPONENT_CATALOG.filter((i) => i.category === c).length;
-    expect([count('component'), count('input'), count('navigation'), count('feedback')]).toEqual([10, 7, 6, 7]);
+    expect([count('component'), count('input'), count('navigation'), count('feedback'), count('media')]).toEqual([14, 11, 10, 12, 4]);
     // fields가 있으면 모든 칸에 기본값이 있어야 함
     for (const m of COMPONENT_CATALOG) {
       for (const f of m.fields ?? []) expect(m.defaultOptions).toHaveProperty(f.key);
