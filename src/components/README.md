@@ -14,7 +14,7 @@
 | `TemplateModal.tsx` | 시작 템플릿 선택 대화상자 |
 | `ExportModal.tsx` | 프롬프트 출력 대화상자. 경고, 디자인 스타일, 미리보기·복사·다운로드, 점검 요청서 |
 | `DesignStylePicker.tsx` | 디자인 스타일 드롭다운 (색 견본·글꼴 미리보기) |
-| `ItemPreview.tsx` | 팔레트 항목의 작은 움직이는 미리보기 그림 |
+| `ItemPreview.tsx` | 팔레트 항목(레이아웃 8·컴포넌트 51·인터랙션 42)의 작은 움직이는 미리보기 그림 |
 | `itemPreview.css` | `ItemPreview`의 애니메이션(keyframes) |
 | `IdBadge.tsx` | 요소 고유 ID 배지. 캔버스에서는 영역을 끌어 옮기는 손잡이 |
 
