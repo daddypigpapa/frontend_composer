@@ -193,9 +193,12 @@ function formatComponentDetails(comp: ComponentItem): string {
       parts.push(`${o.lines ?? 3}줄`);
       if (o.shimmer) parts.push('반짝임 효과');
       break;
+    default:
+      // 화면 위에 뜨는 새 컴포넌트(Popover·Command Palette 등)도 트리거를 출력
+      if (meta.requiresTrigger && o.trigger) parts.push(`트리거: ${o.trigger}`);
   }
 
-  // catalog의 fields로 정의된 옵션 (새 컴포넌트 20종 + Drawer 열리는 방식)
+  // catalog의 fields로 정의된 옵션 (fields가 있는 컴포넌트 전부 + Drawer 열리는 방식)
   for (const f of meta.fields ?? []) {
     const v = o[f.key] ?? meta.defaultOptions[f.key];
     if (f.kind === 'checkbox') {
