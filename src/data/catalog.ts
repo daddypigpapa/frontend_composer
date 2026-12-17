@@ -174,7 +174,7 @@ export const LAYOUT_MAP = Object.fromEntries(
   LAYOUT_CATALOG.map((item) => [item.type, item])
 ) as Record<LayoutType, LayoutMeta>;
 
-export type ComponentCategory = 'component' | 'input' | 'navigation' | 'feedback';
+export type ComponentCategory = 'component' | 'input' | 'navigation' | 'feedback' | 'media';
 
 // 사이드바 카테고리 표시 순서와 이름 (모두 2단계 소속)
 export const COMPONENT_CATEGORIES: { key: ComponentCategory; label: string }[] = [
@@ -182,6 +182,7 @@ export const COMPONENT_CATEGORIES: { key: ComponentCategory; label: string }[] =
   { key: 'input', label: '입력' },
   { key: 'navigation', label: '내비게이션' },
   { key: 'feedback', label: '피드백·데이터' },
+  { key: 'media', label: '미디어' },
 ];
 
 // 오른쪽 패널 옵션 칸 정의. 이 목록이 있으면 패널과 프롬프트가 자동으로 그림·출력함
@@ -358,6 +359,36 @@ export const COMPONENT_CATALOG: ComponentMeta[] = [
       shimmer: true,
     },
   },
+  comp('button', 'component', 'Button', '누르면 동작하는 기본 버튼(주요·보조·위험 등)', [
+    [txt('label', '버튼 글자'), '시작하기'],
+    [sel('variant', '종류', ['주요(채움)', '보조(외곽선)', '텍스트', '위험(삭제 등)']), '주요(채움)'],
+    [sel('size', '크기', ['작게', '보통', '크게']), '보통'],
+    [sel('icon', '아이콘', ['없음', '글자 앞', '글자 뒤', '아이콘만']), '없음'],
+    [chk('loadingState', '누른 뒤 로딩 상태 표시(너비 고정)'), false],
+  ]),
+  {
+    ...comp('popover', 'component', 'Popover', '버튼 옆에 뜨는 작은 정보·폼 상자(툴팁보다 큼)', [
+      [sel('placement', '위치', ['위', '아래', '왼쪽', '오른쪽']), '아래'],
+      [sel('content', '내용', ['정보 글', '작은 입력 폼', '사용자 카드']), '정보 글'],
+      [chk('closeOnOutside', '바깥 클릭 시 닫기'), true],
+    ]),
+    requiresTrigger: true,
+  },
+  {
+    ...comp('command-palette', 'component', 'Command Palette (⌘K)', '단축키로 여는 검색·명령 실행 창', [
+      [txt('shortcut', '여는 단축키'), 'Ctrl+K / ⌘K'],
+      [txt('placeholder', '플레이스홀더'), '무엇을 찾으시나요?'],
+      [chk('recent', '최근 항목 표시'), true],
+      [chk('groups', '결과를 종류별로 묶기'), true],
+    ]),
+    requiresTrigger: true,
+  },
+  comp('coach-mark', 'component', 'Coach Mark / 온보딩 투어', '처음 방문자에게 기능을 단계별로 짚어 주는 말풍선', [
+    [num('steps', '단계 수', 1, 10), 3],
+    [chk('spotlight', '대상 강조(주변 어둡게)'), true],
+    [chk('skip', '건너뛰기 버튼'), true],
+    [sel('showWhen', '보여 줄 때', ['첫 방문 1회', '도움말 버튼을 누를 때']), '첫 방문 1회'],
+  ]),
   // 입력
   comp('text-input', 'input', 'Text Input', '글자를 입력하는 칸(플레이스홀더 포함)', [
     [sel('inputType', '입력 종류', ['텍스트', '이메일', '비밀번호', '숫자', '검색', '여러 줄']), '텍스트'],
@@ -397,6 +428,28 @@ export const COMPONENT_CATALOG: ComponentMeta[] = [
     [num('step', '간격'), 1],
     [chk('range', '범위 선택(손잡이 2개)'), false],
   ]),
+  comp('date-picker', 'input', 'Date Picker', '달력에서 날짜(또는 기간)를 고르는 칸', [
+    [txt('label', '라벨'), '날짜'],
+    [sel('mode', '선택 방식', ['하루', '기간(시작~끝)', '날짜+시간']), '하루'],
+    [chk('typing', '직접 입력 허용(예: 2026-12-17)'), true],
+    [txt('disabledDates', '고를 수 없는 날(선택)'), '지난 날짜'],
+  ]),
+  comp('file-upload', 'input', 'File Upload', '파일 선택 버튼 또는 끌어 놓는 업로드 영역', [
+    [sel('style', '모양', ['버튼', '끌어 놓기 영역']), '끌어 놓기 영역'],
+    [txt('accept', '허용 형식'), 'PDF, JPG, PNG'],
+    [txt('maxSize', '최대 크기'), '10MB'],
+    [chk('multiple', '여러 개 업로드(목록·진행률 표시)'), true],
+  ]),
+  comp('segmented', 'input', 'Segmented Control', '붙어 있는 버튼 묶음 중 하나를 고르는 전환기', [
+    [txt('options', '선택지 (쉼표 구분)'), '월간, 연간'],
+    [num('defaultIndex', '처음 선택 번호', 1, 10), 1],
+    [chk('fullWidth', '가로 꽉 채우기'), false],
+  ]),
+  comp('rating', 'input', 'Rating', '별점·이모지로 평가 입력', [
+    [sel('kind', '종류', ['별 5개', '이모지 5단계', '0~10점(NPS)', '좋아요·싫어요']), '별 5개'],
+    [chk('half', '반 개 단위'), false],
+    [chk('readOnly', '보기 전용(평균 별점 표시)'), false],
+  ]),
   // 내비게이션
   comp('breadcrumb', 'navigation', 'Breadcrumb', '현재 위치를 경로로 표시', [
     [num('depth', '단계 수', 2, 8), 3],
@@ -428,6 +481,29 @@ export const COMPONENT_CATALOG: ComponentMeta[] = [
     [txt('action', '동작'), '맨 위로 가기'],
     [sel('position', '위치', ['오른쪽 아래', '왼쪽 아래']), '오른쪽 아래'],
     [chk('showAfterScroll', '스크롤한 뒤에만 표시'), true],
+  ]),
+  comp('stepper', 'navigation', 'Stepper / 단계 표시', '여러 단계 과정에서 현재 단계와 남은 단계 표시', [
+    [txt('steps', '단계 이름 (쉼표 구분)'), '정보 입력, 확인, 완료'],
+    [num('current', '현재 단계', 1, 10), 1],
+    [sel('direction', '방향', ['가로', '세로']), '가로'],
+    [chk('clickable', '지난 단계로 돌아가기 허용'), true],
+  ]),
+  comp('mega-menu', 'navigation', 'Mega Menu', '메뉴를 열면 여러 열의 하위 메뉴가 한꺼번에 펼쳐지는 패널', [
+    [num('columns', '열 수', 2, 6), 4],
+    [sel('openMethod', '여는 방법', ['클릭', '호버(키보드로도 열림)']), '클릭'],
+    [chk('featured', '추천 카드·이미지 칸 포함'), false],
+    [sel('mobile', '모바일 표시', ['아코디언으로 전환', '햄버거 메뉴 안에 표시']), '아코디언으로 전환'],
+  ]),
+  comp('toc', 'navigation', 'Table of Contents / 스크롤스파이', '긴 글의 목차, 지금 읽는 위치를 강조', [
+    [sel('position', '위치', ['오른쪽 고정', '왼쪽 고정', '본문 위']), '오른쪽 고정'],
+    [num('depth', '목차 깊이(제목 단계)', 1, 4), 2],
+    [chk('scrollSpy', '지금 읽는 제목 강조'), true],
+    [chk('progress', '읽은 진행 막대'), false],
+  ]),
+  comp('language-switcher', 'navigation', 'Language / Theme Switcher', '언어·화면 테마(라이트/다크) 전환', [
+    [sel('kind', '전환 대상', ['언어', '테마(라이트·다크·시스템)', '언어+테마']), '언어'],
+    [txt('options', '선택지 (쉼표 구분)'), '한국어, English'],
+    [sel('style', '모양', ['드롭다운', '나란한 버튼']), '드롭다운'],
   ]),
   // 피드백·데이터
   comp('spinner', 'feedback', 'Spinner', '처리 중임을 알리는 회전 표시', [
@@ -465,6 +541,58 @@ export const COMPONENT_CATALOG: ComponentMeta[] = [
     [sel('direction', '방향', ['가로', '세로']), '가로'],
     [sel('lineStyle', '선 모양', ['실선', '점선']), '실선'],
     [txt('label', '가운데 글자(선택)'), ''],
+  ]),
+  comp('list', 'feedback', 'List', '아이콘·제목·설명·오른쪽 동작이 반복되는 목록', [
+    [num('itemCount', '항목 수', 1, 50), 5],
+    [sel('lines', '항목 줄 수', ['1줄', '2줄(제목+설명)', '3줄']), '2줄(제목+설명)'],
+    [sel('leading', '앞쪽 요소', ['없음', '아이콘', '아바타', '썸네일']), '아이콘'],
+    [chk('dividers', '항목 사이 구분선'), true],
+  ]),
+  comp('timeline', 'feedback', 'Timeline', '시간 순서로 이어진 일정·이력 표시', [
+    [num('itemCount', '항목 수', 2, 20), 4],
+    [sel('direction', '방향', ['세로', '가로']), '세로'],
+    [chk('highlightCurrent', '현재 단계 강조'), true],
+  ]),
+  comp('avatar', 'feedback', 'Avatar', '사람·조직을 나타내는 둥근 사진·이니셜', [
+    [sel('content', '내용', ['사진', '이니셜', '아이콘']), '사진'],
+    [sel('size', '크기', ['작게', '보통', '크게']), '보통'],
+    [chk('group', '여러 명 겹쳐 보이기(+N)'), false],
+    [chk('status', '접속 상태 점'), false],
+  ]),
+  comp('stat', 'feedback', 'Stat / KPI', '핵심 숫자와 증감을 크게 보여 주는 통계 카드', [
+    [txt('label', '지표 이름'), '이번 달 방문자'],
+    [txt('value', '값 예시'), '12,480'],
+    [chk('delta', '증감 표시(화살표+글자)'), true],
+    [chk('sparkline', '작은 추세 그래프'), false],
+  ]),
+  comp('code-block', 'feedback', 'Code Block', '코드 예시를 구문 강조해 보여 주는 상자', [
+    [txt('language', '언어'), 'JavaScript'],
+    [chk('copy', '복사 버튼'), true],
+    [chk('lineNumbers', '줄 번호'), false],
+  ]),
+  // 미디어
+  comp('video', 'media', 'Video Player', '재생 버튼·컨트롤이 있는 동영상', [
+    [sel('source', '영상 출처', ['직접 올린 파일', 'YouTube 등 외부 임베드']), '직접 올린 파일'],
+    [chk('autoplay', '자동 재생(음소거)'), false],
+    [chk('captions', '자막'), true],
+    [chk('poster', '첫 화면 이미지(포스터)'), true],
+  ]),
+  comp('chart', 'media', 'Chart', '숫자 데이터를 막대·선·원 그래프로 표시', [
+    [sel('kind', '종류', ['막대', '선', '영역', '원·도넛', '산점도']), '막대'],
+    [chk('legend', '범례'), true],
+    [chk('tooltip', '마우스를 올리면 값 표시'), true],
+    [chk('dataTable', '표로 보기 대안'), true],
+  ]),
+  comp('map', 'media', 'Map', '위치를 핀으로 표시하는 지도', [
+    [sel('provider', '지도 서비스', ['카카오맵', '네이버 지도', 'Google 지도', '정적 이미지']), '카카오맵'],
+    [num('pins', '핀 수', 1, 100), 1],
+    [chk('listSplit', '목록+지도 나란히'), false],
+    [txt('address', '주소 글자 표시'), '기관 주소 (지도 아래 글자로 표시)'],
+  ]),
+  comp('before-after', 'media', 'Before / After Slider', '손잡이를 끌어 두 이미지를 비교', [
+    [txt('beforeLabel', '왼쪽 이름표'), '전'],
+    [txt('afterLabel', '오른쪽 이름표'), '후'],
+    [num('startPercent', '처음 손잡이 위치(%)', 0, 100), 50],
   ]),
 ];
 
@@ -524,7 +652,7 @@ export const INTERACTION_CATALOG: InteractionMeta[] = [
     name: 'Smooth Transition',
     description: '상태 전환 시 부드러운 보간',
     allowedTargets: ['component'],
-    allowedComponents: ['tabs', 'accordion', 'modal', 'drawer', 'dropdown', 'carousel'],
+    allowedComponents: ['tabs', 'accordion', 'modal', 'drawer', 'dropdown', 'carousel', 'popover', 'command-palette', 'mega-menu', 'segmented'],
   },
   {
     type: 'glassmorphism',
@@ -555,6 +683,28 @@ export const INTERACTION_CATALOG: InteractionMeta[] = [
     description: '클릭·토글 등 즉각 반응 피드백',
     allowedTargets: ['slot', 'component'],
   },
+  { type: 'ripple', category: 'interaction', name: 'Ripple', description: '누른 지점에서 물결이 퍼지는 눌림 피드백', allowedTargets: SLOT_COMP },
+  { type: 'shake', category: 'interaction', name: 'Shake (오류 흔들림)', description: '잘못된 입력일 때 칸이 좌우로 짧게 흔들림', allowedTargets: SLOT_COMP },
+  { type: 'spotlight', category: 'interaction', name: 'Spotlight Hover', description: '커서 위치를 따라 카드에 빛이 비침', allowedTargets: SLOT_COMP },
+  {
+    type: 'drag-sort',
+    category: 'interaction',
+    name: 'Drag & Drop Sort',
+    description: '항목을 끌어서 순서 바꾸기',
+    allowedTargets: SLOT_COMP,
+    allowedComponents: ['list', 'data-table', 'file-upload', 'tabs'],
+  },
+  {
+    type: 'swipe',
+    category: 'interaction',
+    name: 'Swipe Action',
+    description: '밀어서 삭제·보관하거나 다음 카드로 넘김',
+    allowedTargets: SLOT_COMP,
+    allowedComponents: ['list', 'carousel', 'data-table'],
+  },
+  { type: 'hotspot', category: 'interaction', name: 'Hotspot', description: '이미지 위 깜빡이는 점을 누르면 설명이 열림', allowedTargets: SLOT_COMP },
+  { type: 'zoom-lens', category: 'interaction', name: 'Zoom Lens', description: '마우스를 올린 부분을 돋보기처럼 확대', allowedTargets: SLOT_COMP },
+  { type: 'ambient-gradient', category: 'interaction', name: 'Ambient Gradient', description: '배경 색이 천천히 흐르는 오로라·메시 그라데이션', allowedTargets: ['section', 'slot'] },
   // 모션 — 듀레이션·딜레이를 오른쪽 패널에서 설정
   { type: 'slide', category: 'motion', name: 'Slide', description: '옆·위·아래에서 밀려 들어옴', allowedTargets: ALL },
   { type: 'scale', category: 'motion', name: 'Scale', description: '작게 시작해 커지며 등장', allowedTargets: ALL },
@@ -580,6 +730,10 @@ export const INTERACTION_CATALOG: InteractionMeta[] = [
   { type: 'custom-cursor', category: 'screen', name: 'Custom Cursor', description: '기본 커서를 전용 커서로 교체', allowedTargets: ['section', 'slot'] },
   { type: 'tilt-3d', category: 'screen', name: '3D Tilt', description: '마우스 위치에 따라 카드가 기울어짐', allowedTargets: SLOT_COMP },
   { type: 'confetti', category: 'screen', name: 'Confetti', description: '완료·성공 때 색종이 폭죽', allowedTargets: SLOT_COMP },
+  { type: 'sticky-stack', category: 'screen', name: 'Sticky Stacking Cards', description: '스크롤하면 카드가 위에 고정되며 차례로 쌓임', allowedTargets: ['section'] },
+  { type: 'scroll-progress', category: 'screen', name: 'Scroll Progress', description: '읽은 만큼 차오르는 진행 막대·단계 번호', allowedTargets: ['section'] },
+  { type: 'smooth-scroll', category: 'screen', name: 'Smooth Scroll', description: '관성 있게 부드럽게 미끄러지는 스크롤', allowedTargets: ['section'] },
+  { type: 'preloader', category: 'screen', name: 'Preloader', description: '첫 화면을 띄우기 전 로고·진행률 표시 후 공개', allowedTargets: ['section'] },
 ];
 
 export const INTERACTION_MAP = Object.fromEntries(
