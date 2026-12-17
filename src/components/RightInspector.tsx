@@ -1071,7 +1071,7 @@ export const RightInspector: React.FC = () => {
             </datalist>
           </label>
           <p className="text-[10px] text-amber-800">
-            Modal·Drawer·Toast·Snackbar는 여는 요소의 ID를 지정해야 합니다.
+            화면 위에 뜨는 요소(Modal·Drawer·Toast·Snackbar·Popover·Command Palette)는 여는 요소의 ID를 지정해야 합니다.
           </p>
         </div>
       )}
